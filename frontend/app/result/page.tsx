@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import BackButton from "@/components/BackButton";
-import { CheckedMarker, EditedMarker, MarkerLegend } from "@/components/FieldStatus";
 import Icon from "@/components/Icon";
+import InfoSheet from "@/components/InfoSheet";
+import { NarrativeProvenance, NarrativeText } from "@/components/Narrative";
 import PhoneFrame from "@/components/PhoneFrame";
-import { btn, cardClass, ConfirmDialog, Modal } from "@/components/ui";
+import ScreenHeader from "@/components/ScreenHeader";
+import { btn, Card, ConfirmDialog, Modal, PhotoBackdrop, Tag } from "@/components/ui";
+import ValueRow from "@/components/ValueRow";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/AuthProvider";
 import { API_URL } from "@/lib/config";
@@ -347,268 +349,257 @@ function ResultContent() {
   ]);
   const sheetImage = sampleId ? `${API_URL}/samples/${sampleId}/image` : null;
 
+  const n = state.status === "ready" ? state.plan.nutrition : null;
+  const exercisePlan = state.status === "ready" ? state.plan.exercises : null;
+
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
-      {/* Header photo */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[218px] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src="/bg/result.jpg" className="size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-[#3e3e3e]/50 to-[#3e3e3e]" />
-      </div>
+    <PhoneFrame bg="bg-canvas">
+      <PhotoBackdrop src="/bg/result.jpg" className="absolute inset-x-0 top-0 h-56" fade="from-canvas/30 via-canvas/70 to-canvas" />
 
-      <div className="relative px-[30px] pb-[48px] pt-[48px] text-[#fcfcfc]">
-        <BackButton href="/preview" label="Back to reading preview" />
-        <h1 className="mt-[57px] text-[24px] font-bold tracking-[0.02em]">Your InBody Results</h1>
-
-        {profile && (
-          <div className={`${cardClass} mt-[20px] grid grid-cols-2 gap-x-[20px] gap-y-[10px] px-[20px] py-[20px] text-[12px] font-bold`}>
-            <span className="flex items-center gap-[10px]">
-              <Icon name="person" size={16} />
-              <span className="truncate">{name}</span>
-            </span>
-            <span className="flex items-center gap-[10px]">
-              <Icon name="scale" size={16} />
-              {GOAL_LABELS[profile.fitness_goal]}
-            </span>
-            <span className="flex items-center gap-[10px]">
-              <Icon name={profile.biological_sex === "female" ? "genderFemale" : "genderMale"} size={16} />
-              {profile.biological_sex === "female" ? "Female" : "Male"}
-            </span>
-            <span className="flex items-center gap-[10px]">
-              <Icon name="target" size={16} />
-              {ACTIVITY_LABELS[profile.activity_multiplier] ?? `${profile.activity_multiplier}x`}
-            </span>
-          </div>
-        )}
+      <div className="relative px-5 pb-12 pt-12 text-on-canvas">
+        <ScreenHeader
+          title="Your plan"
+          subtitle={
+            profile &&
+            [
+              name,
+              GOAL_LABELS[profile.fitness_goal],
+              profile.biological_sex === "female" ? "Female" : "Male",
+              ACTIVITY_LABELS[profile.activity_multiplier] ?? `${profile.activity_multiplier}x`,
+            ].join(" · ")
+          }
+          backHref="/preview"
+          backLabel="Back to reading preview"
+        />
 
         {isDemoReading && (
-          <p className="mt-2 text-[10px] text-white/70">
+          <p role="status" className="mt-4 rounded-control bg-info-soft px-3 py-2 text-xs font-medium text-info">
             Computed from the demo baseline values, not a reading of your sheet.
           </p>
         )}
 
-        {/* The numbers beside the sheet they came from */}
-        {profile && reading && (
-          <section aria-label="Your readings" className="mt-[20px] grid grid-cols-[164px_1fr] gap-[15px]">
-            <div className="relative h-[227px] overflow-hidden rounded-[15px] bg-[#1f1f1f]">
-              {sheetImage ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt="" src={sheetImage} className="size-full object-cover object-top" />
-                  <button
-                    type="button"
-                    onClick={() => setDialog("sheet")}
-                    aria-label="View the full sheet"
-                    className="absolute right-[15px] top-[15px] flex size-[24px] items-center justify-center rounded-full bg-[#117d69] text-white shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    <Icon name="eye" size={14} />
-                  </button>
-                </>
-              ) : (
-                <div className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-[10px] text-white/60">
-                  <Icon name="image" size={24} />
-                  Your photo isn&apos;t kept once your plan is built.
-                </div>
-              )}
-            </div>
-            <dl className="text-[11px]">
-              {READING_ROWS.map((row) => {
-                const short = row.key.replace("segmental_lean.", "");
-                const edited = correctedSet.has(row.key) || correctedSet.has(short);
-                const checked = !edited && (confirmedSet.has(row.key) || confirmedSet.has(short));
-                return (
-                  <div key={row.label} className="flex items-baseline justify-between gap-1 py-[2px]">
-                    <dt className="flex min-w-0 items-center gap-[4px]">
-                      <span className="truncate">{row.label}</span>
-                      {edited && <EditedMarker />}
-                      {checked && <CheckedMarker />}
-                    </dt>
-                    <dd className="whitespace-nowrap font-bold">
-                      {row.value(reading) ?? "—"}
-                      <span className="ml-[2px] text-[8px] font-medium opacity-70">{row.unit}</span>
-                    </dd>
-                  </div>
-                );
-              })}
-
-            </dl>
-          </section>
-        )}
-        {profile && reading && <MarkerLegend edited={correctedSet.size > 0} checked={confirmedSet.size > 0} />}
-
         {state.status === "loading" && (
-          <div className={`${cardClass} mt-[15px] flex h-[120px] items-center justify-center`} role="status">
-            <p className="text-[12px] text-black/50">Building your plan…</p>
-          </div>
+          <Card className="mt-6 flex h-40 items-center justify-center">
+            <p role="status" className="text-sm text-ink-muted">
+              Building your plan…
+            </p>
+          </Card>
         )}
 
         {state.status === "error" && (
-          <div className={`${cardClass} mt-[15px] p-[18px] text-center text-[12px]`} role="alert">
-            <p className="font-bold text-rose-700">
-              {state.kind === "validation" ? "One of the values was rejected" : "Couldn't reach the server"}
-            </p>
-            <p className="mt-1 whitespace-pre-wrap text-black/70">{state.message}</p>
+          <Card className="mt-6 p-5 text-center">
+            <div role="alert">
+              <p className="text-sm font-bold text-danger">
+                {state.kind === "validation" ? "One of the values was rejected" : "Couldn't reach the server"}
+              </p>
+              <p className="mt-1 whitespace-pre-wrap text-xs text-ink-muted">{state.message}</p>
+            </div>
             {state.kind === "validation" ? (
-              <Link href="/preview" className={`${btn.primary} mt-3`}>
+              <Link href="/preview" className={`${btn.primary} mt-4`}>
                 Check the values
               </Link>
             ) : (
-              <button type="button" onClick={() => router.refresh()} className={`${btn.primary} mt-3`}>
+              <button type="button" onClick={() => router.refresh()} className={`${btn.primary} mt-4`}>
                 Try again
               </button>
             )}
-          </div>
+          </Card>
         )}
 
-        {state.status === "ready" && profile && (
-          <>
-            <div className="mt-[15px] grid grid-cols-2 gap-[15px]">
-              {/* Energy */}
-              <div className={`${cardClass} flex flex-col p-[20px]`}>
-                <p className="text-center text-[10px] font-bold">Daily Energy Target</p>
-                <p className="mt-[8px] text-center text-[24px] font-bold leading-none text-[#117d69]">
-                  {fmt(state.plan.nutrition.target_calories_kcal)}
-                </p>
-                <p className="mt-[2px] text-center text-[8px] text-black/60">kilocalories / day</p>
-                <div className="my-[14px] h-px bg-black/15" />
-                <div className="space-y-[4px] text-[8px]">
-                  <p className="flex justify-between">
-                    <span>BMR Basis</span>
-                    <span>
-                      <strong className="text-[9px]">{fmt(state.plan.nutrition.bmr_kcal)}</strong> kcal
-                    </span>
-                  </p>
-                  <p className="flex justify-between">
-                    <span>TDEE</span>
-                    <span>
-                      <strong className="text-[9px]">{fmt(state.plan.nutrition.tdee_kcal)}</strong> kcal
-                    </span>
-                  </p>
+        {/* 1. The target and macros lead. */}
+        {n && profile && (
+          <Card as="section" className="mt-6 p-5">
+            <h2 className="text-xs font-medium text-ink-muted">Daily calorie target</h2>
+            <p className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-display tabular-nums text-brand-strong">{fmt(n.target_calories_kcal)}</span>
+              <span className="text-sm font-medium text-ink-muted">kcal a day</span>
+            </p>
+            <dl className="mt-4 grid grid-cols-4 gap-2 border-t border-line pt-4">
+              {(
+                [
+                  ["Protein", n.protein_g],
+                  ["Carbs", n.carbs_g],
+                  ["Fats", n.fats_g],
+                  ["Fiber", n.fiber_g],
+                ] as const
+              ).map(([label, grams]) => (
+                <div key={label}>
+                  <dt className="text-2xs font-medium text-ink-muted">{label}</dt>
+                  <dd className="text-subheading tabular-nums">
+                    {fmt(grams)}
+                    <span className="ml-0.5 text-2xs font-medium text-ink-muted">g</span>
+                  </dd>
                 </div>
-              </div>
-
-              {/* Macros */}
-              <div className={`${cardClass} p-[20px]`}>
-                <p className="text-[10px] font-bold">Macros</p>
-                <dl className="mt-[12px] space-y-[8px] text-[9px]">
-                  {(
-                    [
-                      ["Protein", state.plan.nutrition.protein_g, "bg-rose-400"],
-                      ["Carbohydrates", state.plan.nutrition.carbs_g, "bg-amber-400"],
-                      ["Fats", state.plan.nutrition.fats_g, "bg-lime-500"],
-                      ["Fiber", state.plan.nutrition.fiber_g, "bg-emerald-600"],
-                    ] as const
-                  ).map(([label, grams, dot]) => (
-                    <div key={label} className="flex items-center justify-between gap-1">
-                      <dt className="flex items-center gap-[6px]">
-                        <span aria-hidden="true" className={`size-[8px] rounded-full ${dot}`} />
-                        {label}
-                      </dt>
-                      <dd>
-                        <strong className="text-[14px] text-[#117d69]">{fmt(grams)}</strong> g
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+              ))}
+            </dl>
+            <div className="-mb-3 mt-1 flex items-center justify-between gap-2 text-xs text-ink-muted">
+              <span>
+                BMR {fmt(n.bmr_kcal)} · TDEE {fmt(n.tdee_kcal)} kcal
+              </span>
+              <InfoSheet title="How your target is worked out" label="How?" className="-mr-2 px-2 text-brand-strong">
+                <p>
+                  BMR ({fmt(n.bmr_kcal)} kcal) is what your body burns at rest, worked out from your
+                  lean body mass.
+                </p>
+                <p>
+                  TDEE ({fmt(n.tdee_kcal)} kcal) is your BMR times your activity level. Your daily
+                  target starts from TDEE and is adjusted for your goal.
+                </p>
+                <p>These are fixed formulas, not AI. The same numbers always give the same plan.</p>
+              </InfoSheet>
             </div>
+          </Card>
+        )}
 
-            {/* Left / Right Balance */}
-            <section className={`${cardClass} mt-[15px] p-[20px]`}>
-              <h2 className="text-[10px] font-bold">Left / Right Balance</h2>
-              {state.plan.exercises.detected_imbalances.length === 0 &&
-              state.plan.exercises.unconfirmed_imbalance_pairs.length === 0 ? (
-                <>
-                  <p className="mt-[10px] inline-block rounded-[8px] bg-[#117d69]/20 px-[10px] py-[3px] text-[12px] font-bold text-[#0b5e4f]">
-                    Your Muscles Are Well Balanced!
+        {/* 2. The workout, with the left/right balance result. */}
+        {exercisePlan && profile && (
+          <section className="mt-8">
+            <h2 className="text-subheading">Your workout</h2>
+            {exercisePlan.detected_imbalances.length === 0 &&
+            exercisePlan.unconfirmed_imbalance_pairs.length === 0 ? (
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-on-canvas-muted">
+                <p className="flex items-center gap-1.5">
+                  <Icon name="check" size={16} className="text-brand-bright" />
+                  Your left and right sides are balanced.
+                </p>
+                <InfoSheet title="Left / right balance" className="-mr-2 px-2">
+                  <p>
+                    Your left and right arms and legs read within 5% of each other, so your workout
+                    has no extra single-side exercises. Keep up your current routine.
                   </p>
-                  <p className="mt-[8px] text-[10px] leading-[1.5] text-black/75">
-                    No significant muscle imbalances were found. Your left and right sides read
-                    within 5% of each other, so no extra corrective exercises are needed right now.
-                    Keep up your current routine.
-                  </p>
-                </>
-              ) : (
-                <>
-                  {state.plan.exercises.detected_imbalances.length > 0 && (
-                    <>
-                      <p className="mt-[10px] inline-block rounded-[8px] bg-amber-200 px-[10px] py-[3px] text-[12px] font-bold text-amber-900">
-                        Imbalance Detected
-                      </p>
-                      <ul className="mt-[8px] list-disc space-y-[2px] pl-4 text-[10px] text-black/75">
-                        {state.plan.exercises.detected_imbalances.map((i) => (
-                          <li key={i}>{i}</li>
-                        ))}
-                      </ul>
-                      <p className="mt-[6px] text-[10px] text-black/60">
-                        Your workout below includes single-side exercises to even this out.
-                      </p>
-                    </>
-                  )}
-                  {state.plan.exercises.unconfirmed_imbalance_pairs.length > 0 && (
-                    <p className="mt-[8px] text-[10px] leading-[1.5] text-amber-800">
+                </InfoSheet>
+              </div>
+            ) : (
+              <>
+                {exercisePlan.detected_imbalances.length > 0 && (
+                  <div className="mt-2 rounded-control bg-flag-soft px-3 py-2 text-xs text-flag">
+                    <p className="font-bold">Imbalance detected</p>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                      {exercisePlan.detected_imbalances.map((i) => (
+                        <li key={i}>{i}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1">Your workout includes single-side exercises to even this out.</p>
+                  </div>
+                )}
+                {exercisePlan.unconfirmed_imbalance_pairs.length > 0 && (
+                  <div className="mt-2 rounded-control bg-flag-soft px-3 pt-2 text-xs text-flag">
+                    <p>
                       We didn&apos;t check balance for your{" "}
-                      {state.plan.exercises.unconfirmed_imbalance_pairs.join(" and ")} because those
-                      numbers weren&apos;t confirmed.{" "}
-                      <Link className="font-bold underline" href="/preview">
-                        Check them
-                      </Link>{" "}
-                      to get balance advice.
+                      {exercisePlan.unconfirmed_imbalance_pairs.join(" and ")} because those numbers
+                      weren&apos;t confirmed.
                     </p>
-                  )}
-                </>
-              )}
-            </section>
-
-            {/* Recommended Workout */}
-            <section className={`${cardClass} mt-[15px] p-[20px]`}>
-              <h2 className="text-[10px] font-bold">Recommended Workout</h2>
-              <ul className="mt-[16px] space-y-[8px]">
-                {state.plan.exercises.exercises.map((ex) => (
-                  <li
-                    key={ex.name}
-                    className="rounded-[8px] border border-[#d9d9d9] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] px-[15px] py-[9px] shadow-sm"
-                  >
-                    <p className="flex flex-wrap items-center gap-[8px] text-[12px] font-bold">
+                    <Link
+                      href="/preview"
+                      className="inline-flex min-h-tap items-center font-bold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
+                    >
+                      Check them to get balance advice
+                    </Link>
+                  </div>
+                )}
+              </>
+            )}
+            <Card className="mt-3">
+              <ul className="divide-y divide-line">
+                {exercisePlan.exercises.map((ex) => (
+                  <li key={ex.name} className="px-4 py-3">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
                       {ex.name}
-                      <span className="rounded-[4px] bg-[#117d69]/20 px-[5px] py-[2px] text-[8px] font-bold text-[#0b5e4f]">
-                        {MOVEMENT_TYPES[ex.movement_type]}
-                      </span>
+                      <Tag>{MOVEMENT_TYPES[ex.movement_type]}</Tag>
                     </p>
-                    <p className="mt-[1px] text-[10px] text-black/70">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Target: {ex.target}
                       {ex.equipment ? ` (${ex.equipment})` : ""}
                     </p>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Card>
+          </section>
+        )}
 
-            {/* Actions */}
-            <div className="mt-[32px] space-y-[15px]">
-              <button type="button" onClick={() => setDialog("summary")} className={btn.primary}>
-                Simplify
+        {/* 3. The numbers beside the sheet they came from, collapsed. */}
+        {profile && reading && (
+          <Disclosure title="Your sheet and numbers" className="mt-8">
+            {sheetImage ? (
+              <button
+                type="button"
+                onClick={() => setDialog("sheet")}
+                aria-label="View the full sheet"
+                className="relative block h-32 w-full overflow-hidden rounded-control bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img alt="" src={sheetImage} className="size-full object-cover object-top" />
+                <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-canvas shadow-card">
+                  <Icon name="eye" size={16} />
+                  View sheet
+                </span>
               </button>
-              <div className="flex gap-[15px]">
-                <button type="button" onClick={() => setDialog("discard")} className={`${btn.light} text-[#117d69]`}>
-                  <Icon name="trash" size={14} />
-                  Discard
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSave()}
-                  disabled={saveState === "saving"}
-                  className={btn.primary}
-                >
-                  <Icon name={saveState === "saved" ? "check" : "save"} size={16} />
-                  {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Save"}
-                </button>
+            ) : (
+              <p className="flex items-center gap-2 text-xs text-on-canvas-muted">
+                <Icon name="image" size={16} />
+                Your photo isn&apos;t kept once your plan is built.
+              </p>
+            )}
+            <dl className="mt-2">
+              {READING_ROWS.map((row) => {
+                const short = row.key.replace("segmental_lean.", "");
+                const edited = correctedSet.has(row.key) || correctedSet.has(short);
+                const checked = !edited && (confirmedSet.has(row.key) || confirmedSet.has(short));
+                return (
+                  <ValueRow
+                    key={row.key}
+                    label={row.label}
+                    value={row.value(reading)}
+                    unit={row.unit}
+                    status={edited ? "edited" : checked ? "checked" : null}
+                  />
+                );
+              })}
+            </dl>
+            <Link href="/preview" className={`${btn.light} mt-3`}>
+              <Icon name="pencil" size={16} />
+              Edit numbers
+            </Link>
+          </Disclosure>
+        )}
+
+        {/* 4. The written plan, collapsed, with where it came from. */}
+        {state.status === "ready" && profile && (
+          <>
+            <Disclosure title="Read your full plan" className="mt-3">
+              <NarrativeProvenance source={state.plan.narrative_source} />
+              <div className="mt-3 space-y-2 text-sm leading-relaxed">
+                <NarrativeText text={state.plan.narrative_text} />
               </div>
+              <p className="mt-4 text-2xs text-on-canvas-muted">General fitness information, not medical advice.</p>
+            </Disclosure>
+
+            <div className="mt-8 space-y-3">
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={saveState === "saving"}
+                className={btn.primary}
+              >
+                <Icon name={saveState === "saved" ? "check" : "save"} size={16} />
+                {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Save"}
+              </button>
               {saveState === "error" && saveError && (
-                <p role="alert" className="text-center text-[11px] text-rose-300">
+                <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-center text-xs font-medium text-danger">
                   {saveError}
                 </p>
               )}
+              <div className="flex gap-3">
+                <button type="button" onClick={() => setDialog("summary")} className={btn.light}>
+                  <Icon name="copy" size={16} />
+                  Summary
+                </button>
+                <button type="button" onClick={() => setDialog("discard")} className={btn.light}>
+                  <Icon name="trash" size={16} />
+                  Discard
+                </button>
+              </div>
             </div>
           </>
         )}
@@ -617,13 +608,11 @@ function ResultContent() {
       {/* --- Popups ------------------------------------------------------------ */}
 
       {state.status === "ready" && profile && (
-        <Modal open={dialog === "summary"} onClose={() => setDialog(null)} title="Summary" widthClass="max-w-[317px]">
-          <div className="mt-[14px] text-[11px] leading-[1.5]">
-            <p className="inline-block rounded-[6px] bg-[#117d69]/20 px-[8px] py-[2px] text-[12px] font-bold text-[#0b5e4f]">
-              Daily Fitness and Nutrition Plan ({GOAL_LABELS[profile.fitness_goal]})
-            </p>
-            <h3 className="mt-[8px] font-bold">Nutritional Targets</h3>
-            <ul className="text-black/80">
+        <Modal open={dialog === "summary"} onClose={() => setDialog(null)} title="Summary" widthClass="max-w-[370px]">
+          <div className="mt-3 text-xs leading-relaxed text-ink-muted">
+            <Tag className="text-xs">Daily Fitness and Nutrition Plan ({GOAL_LABELS[profile.fitness_goal]})</Tag>
+            <h3 className="mt-2 font-bold text-ink">Nutritional Targets</h3>
+            <ul>
               <li>Daily Energy Target: {fmt(state.plan.nutrition.target_calories_kcal)} kcal</li>
               <li>
                 BMR: {fmt(state.plan.nutrition.bmr_kcal)} kcal, TDEE: {fmt(state.plan.nutrition.tdee_kcal)} kcal
@@ -634,43 +623,36 @@ function ResultContent() {
               <li>Fiber: {fmt(state.plan.nutrition.fiber_g)} g</li>
             </ul>
 
-            <p className="mt-[12px] inline-block rounded-[6px] bg-[#117d69]/20 px-[8px] py-[2px] text-[12px] font-bold text-[#0b5e4f]">
-              Recommended Workout Program
-            </p>
+            <Tag className="mt-3 text-xs">Recommended Workout Program</Tag>
             {state.plan.exercises.detected_imbalances.length > 0 && (
               <>
-                <h3 className="mt-[8px] font-bold">Detected Imbalances and Focus Areas</h3>
-                <ul className="text-black/80">
+                <h3 className="mt-2 font-bold text-ink">Detected Imbalances and Focus Areas</h3>
+                <ul>
                   {state.plan.exercises.detected_imbalances.map((i) => (
                     <li key={i}>{i}</li>
                   ))}
                 </ul>
               </>
             )}
-            <h3 className="mt-[8px] font-bold">Exercise Routine</h3>
-            <ul className="space-y-[4px] text-black/80">
+            <h3 className="mt-2 font-bold text-ink">Exercise Routine</h3>
+            <ul className="space-y-1">
               {state.plan.exercises.exercises.map((ex) => (
                 <li key={ex.name}>
-                  <span className="font-bold text-black">{ex.name}</span>{" "}
-                  <span className="rounded-[4px] bg-[#117d69]/20 px-[4px] text-[8px] font-bold text-[#0b5e4f]">
-                    {MOVEMENT_TYPES[ex.movement_type]}
-                  </span>
+                  <span className="font-bold text-ink">{ex.name}</span> <Tag>{MOVEMENT_TYPES[ex.movement_type]}</Tag>
                   <br />
                   Target: {ex.target}
                   {ex.equipment ? ` (${ex.equipment})` : ""}
                 </li>
               ))}
             </ul>
-            <p className="mt-[10px] text-[9px] text-black/50">
-              General fitness information, not medical advice.
-            </p>
+            <p className="mt-3 text-2xs">General fitness information, not medical advice.</p>
           </div>
-          <button type="button" onClick={handleCopy} className={`${btn.primary} mt-[18px]`}>
+          <button type="button" onClick={handleCopy} className={`${btn.primary} mt-5`}>
             <Icon name={copied ? "check" : "copy"} size={16} />
             {copied ? "Copied" : "Copy to clipboard"}
           </button>
-          <button type="button" onClick={() => setDialog(null)} className={`${btn.secondary} mt-[8px]`}>
-            <Icon name="close" size={14} />
+          <button type="button" onClick={() => setDialog(null)} className={`${btn.secondary} mt-2`}>
+            <Icon name="close" size={16} />
             Close
           </button>
           <span className="sr-only" aria-live="polite">
@@ -694,27 +676,27 @@ function ResultContent() {
       />
 
       <Modal open={dialog === "saved"} onClose={() => setDialog(null)} title="Saved!">
-        <p className="mt-3 text-center text-[12px] leading-relaxed text-black/70">
+        <p className="mt-3 text-center text-sm leading-relaxed text-ink-muted">
           Your scan and plan are saved to your account. You can see them, and how your numbers
           change over time, on your dashboard.
         </p>
         <Link href="/dashboard" className={`${btn.primary} mt-5`}>
           Go to Dashboard
         </Link>
-        <button type="button" onClick={() => setDialog(null)} className={`${btn.secondary} mt-[8px]`}>
+        <button type="button" onClick={() => setDialog(null)} className={`${btn.secondary} mt-2`}>
           Stay here
         </button>
       </Modal>
 
       <Modal open={dialog === "guestSave"} onClose={() => setDialog(null)} title="Save your scan">
-        <p className="mt-3 text-center text-[12px] leading-relaxed text-black/70">
+        <p className="mt-3 text-center text-sm leading-relaxed text-ink-muted">
           Log in or create a free account to keep this scan and track your progress over time.
           Your results stay on screen while you do.
         </p>
         <Link href="/sign-up?redirect=/result%3Fsave%3D1" className={`${btn.primary} mt-5`}>
           Sign Up to Save
         </Link>
-        <Link href="/sign-in?redirect=/result%3Fsave%3D1" className={`${btn.secondary} mt-[8px]`}>
+        <Link href="/sign-in?redirect=/result%3Fsave%3D1" className={`${btn.secondary} mt-2`}>
           Log In
         </Link>
       </Modal>
@@ -723,9 +705,9 @@ function ResultContent() {
         open={dialog === "duplicate" && duplicateScan !== null}
         onClose={() => setDialog(null)}
         title="Already saved"
-        icon={<Icon name="alert" size={20} className="mt-[2px] text-amber-600" />}
+        icon={<Icon name="alert" size={20} className="mt-0.5 text-flag" />}
       >
-        <p className="mt-3 text-center text-[12px] leading-relaxed text-black/70">
+        <p className="mt-3 text-center text-sm leading-relaxed text-ink-muted">
           This scan matches one already in your history
           {duplicateScan?.created_at
             ? ` (saved ${new Date(duplicateScan.created_at).toLocaleDateString(undefined, {
@@ -745,7 +727,7 @@ function ResultContent() {
           type="button"
           onClick={() => void doSave()}
           disabled={saveState === "saving"}
-          className={`${btn.secondary} mt-[8px]`}
+          className={`${btn.secondary} mt-2`}
         >
           {saveState === "saving" ? "Saving…" : "Save as new entry"}
         </button>
@@ -754,7 +736,7 @@ function ResultContent() {
       <Modal open={dialog === "sheet"} onClose={() => setDialog(null)} title="Your sheet" widthClass="max-w-[370px]">
         {sheetImage && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt="The InBody sheet these values were read from" src={sheetImage} className="mt-3 w-full rounded-[8px]" />
+          <img alt="The InBody sheet these values were read from" src={sheetImage} className="mt-3 w-full rounded-control" />
         )}
         <button type="button" onClick={() => setDialog(null)} className={`${btn.secondary} mt-4`}>
           Close
@@ -764,12 +746,33 @@ function ResultContent() {
   );
 }
 
+/** A collapsed section on the dark screen, opened by a 44px summary row. */
+function Disclosure({
+  title,
+  className = "",
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className={`group rounded-card bg-canvas-deep shadow-card ${className}`}>
+      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 rounded-card px-4 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright [&::-webkit-details-marker]:hidden">
+        {title}
+        <Icon name="caretDown" size={20} className="shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4">{children}</div>
+    </details>
+  );
+}
+
 export default function Result() {
   return (
     <Suspense
       fallback={
-        <PhoneFrame bg="bg-[#3e3e3e]">
-          <div className="flex h-full items-center justify-center text-[14px] text-white">
+        <PhoneFrame bg="bg-canvas">
+          <div className="flex h-full items-center justify-center text-sm text-on-canvas">
             Loading results…
           </div>
         </PhoneFrame>
