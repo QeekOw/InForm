@@ -29,6 +29,7 @@ export default function ValueRow({
   note,
   error,
   noteId,
+  sample = false,
 }: {
   label: string;
   /** The value, or an input or button when the value is editable in place. */
@@ -41,12 +42,14 @@ export default function ValueRow({
   error?: string | null;
   /** Id of the note, so an input can point aria-describedby at it. */
   noteId?: string;
+  /** The value was read from a sample sheet, not the person's own. */
+  sample?: boolean;
 }) {
   const needsAction = status === "flagged" || status === "unread";
   const shownNote = error || (needsAction ? (note ?? NOTE[status]) : null);
   const danger = Boolean(error) || status === "unread";
   const row = shownNote
-    ? `my-1 rounded-control px-3 py-2 text-ink ${danger ? "bg-danger-soft" : "bg-flag-soft"}`
+    ? `-mx-2 my-1 rounded-control px-2 py-2 text-ink ${danger ? "bg-danger-soft" : "bg-flag-soft"}`
     : "border-b border-line py-2 last:border-b-0";
   return (
     <div className={`flex flex-wrap items-center gap-x-2 text-xs ${row}`}>
@@ -68,7 +71,15 @@ export default function ValueRow({
         </dd>
       ) : (
         <dd className="w-full">
-          <Source kind={status === "edited" ? "typed" : status === "checked" ? "checked" : "sheet"} />
+          <Source
+            kind={
+              status === "edited"
+                ? "typed"
+                : status === "checked"
+                  ? sample ? "sample-checked" : "checked"
+                  : sample ? "sample-sheet" : "sheet"
+            }
+          />
         </dd>
       )}
     </div>

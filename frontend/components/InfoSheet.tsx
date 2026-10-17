@@ -14,6 +14,7 @@ export default function InfoSheet({
   label = "Why?",
   children,
   className = "",
+  link = false,
 }: {
   /** Dialog title; the trigger's accessible name also says "More about <title>". */
   title: string;
@@ -21,6 +22,8 @@ export default function InfoSheet({
   label?: string;
   children: React.ReactNode;
   className?: string;
+  /** A plain underlined text link with no icon, for inline use in running text. */
+  link?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -30,9 +33,9 @@ export default function InfoSheet({
         onClick={() => setOpen(true)}
         aria-label={label ? undefined : `More about ${title}`}
         aria-haspopup="dialog"
-        className={`inline-flex min-h-tap min-w-tap items-center justify-center gap-1 rounded-control text-xs font-medium underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${className}`}
+        className={`inline-flex min-h-tap min-w-tap items-center justify-center gap-1 rounded-control text-xs font-medium underline-offset-2 ${link ? "underline" : "hover:underline"} focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${className}`}
       >
-        <Icon name="info" size={16} />
+        {!link && <Icon name="info" size={16} />}
         {label && (
           <>
             {label}

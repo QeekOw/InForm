@@ -53,3 +53,18 @@ def test_carbs_never_go_negative():
     targets = compute_targets(user, inbody)
 
     assert targets.carbs_g == 0.0
+
+
+def test_home_sample_plan_matches_engine():
+    """Home's SAMPLE_PLAN (frontend/app/page.tsx) shows these numbers; keep them in step."""
+    from inform.inbody import InBodyPayload
+    from inform.samples import load_extractions
+
+    read = load_extractions().extractions["synthetic_270_clean"].data
+    inbody = InBodyPayload.model_validate(read.model_dump())
+    user = _user(activity_multiplier=1.725, fitness_goal="fat_loss")
+
+    t = compute_targets(user, inbody)
+
+    assert round(t.target_calories_kcal) == 1591
+    assert [round(t.protein_g), round(t.carbs_g), round(t.fats_g), round(t.fiber_g)] == [94, 205, 44, 22]

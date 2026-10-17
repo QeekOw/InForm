@@ -12,7 +12,8 @@ import { useAuth } from "@/lib/AuthProvider";
 // readings only, and a target also needs a profile. These are compute_targets()
 // output (src/inform/nutrition_engine.py) for the stored synthetic_270_clean read
 // (lean body mass 39.0 kg) with fat loss and very active (1.725), rounded for
-// display. Re-run it if the engine or that sample changes.
+// display. tests/test_nutrition_engine.py::test_home_sample_plan_matches_engine
+// fails if the engine or that sample drifts from these numbers.
 const SAMPLE_PLAN = {
   calories: 1591,
   macros: [
@@ -144,7 +145,7 @@ export default function Home() {
           <InfoSheet
             title="Privacy and disclaimer"
             label="Privacy and disclaimer"
-            className="underline"
+            link
           >
             <h3 className={sheetHeading}>A student passion project</h3>
             <p>

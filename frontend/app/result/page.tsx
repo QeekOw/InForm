@@ -564,6 +564,7 @@ function ResultContent() {
                     value={row.value(reading)}
                     unit={row.unit}
                     status={edited ? "edited" : checked ? "checked" : null}
+                    sample={sampleId !== null}
                   />
                 );
               })}

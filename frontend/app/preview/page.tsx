@@ -8,7 +8,7 @@ import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
 import ScreenHeader from "@/components/ScreenHeader";
 import ValueRow, { type ValueStatus } from "@/components/ValueRow";
-import { btn, Modal } from "@/components/ui";
+import { btn, Card, Modal } from "@/components/ui";
 import { API_URL } from "@/lib/config";
 import {
   confirmBlocker,
@@ -99,8 +99,8 @@ function ValueInput({
   const [typed, setTyped] = useState<string | null>(null);
   return (
     <span
-      className={`flex h-tap w-24 items-center gap-1 rounded-control border bg-field px-2 text-ink focus-within:ring-2 focus-within:ring-brand-strong ${
-        invalid ? "border-danger" : "border-line"
+      className={`flex h-tap w-24 items-center gap-1 rounded-control border bg-field px-2 text-ink focus-within:ring-2 focus-within:ring-brand ${
+        invalid ? "border-danger" : "border-line-strong"
       }`}
     >
       <input
@@ -120,7 +120,7 @@ function ValueInput({
         onBlur={() => {
           if (typed !== null && !parseAndValidateFieldInput(field.key, typed).error) setTyped(null);
         }}
-        className="h-full w-full min-w-0 bg-transparent text-right text-sm font-bold placeholder:text-ink-muted focus:outline-none"
+        className="h-full w-full min-w-0 bg-transparent text-right text-sm font-semibold placeholder:text-ink-muted focus:outline-none"
       />
       <span className="shrink-0 text-2xs font-medium text-ink-muted">{field.unit}</span>
     </span>
@@ -134,18 +134,18 @@ function SheetPhoto({ src, onView }: { src: string; onView: () => void }) {
       type="button"
       onClick={onView}
       aria-label="View the full sheet photo"
-      className="relative mt-5 block h-32 w-full overflow-hidden rounded-card bg-surface shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+      className="relative mt-5 block h-32 w-full overflow-hidden rounded-card bg-surface shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         alt=""
         src={src}
-        className="size-full object-cover object-top"
+        className="size-full object-cover"
         onError={(e) => {
           e.currentTarget.style.visibility = "hidden";
         }}
       />
-      <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand shadow-card">
+      <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-on-brand shadow-card">
         <Icon name="eye" size={16} />
         View sheet
       </span>
@@ -260,7 +260,7 @@ export default function Preview() {
 
     return (
       <PhoneFrame bg="bg-canvas">
-        <div className="px-7 pb-12 pt-12 text-on-canvas">
+        <div className="px-5 pb-12 pt-12 text-on-canvas">
           <ScreenHeader title={title} backHref="/upload" />
           <p role="alert" className="mt-2 text-sm text-on-canvas-muted">
             {body}
@@ -306,7 +306,7 @@ export default function Preview() {
   if (!draft || !original) {
     return (
       <PhoneFrame bg="bg-canvas">
-        <div className="px-7 pb-12 pt-12 text-on-canvas">
+        <div className="px-5 pb-12 pt-12 text-on-canvas">
           <ScreenHeader title="No reading to show" backHref="/upload" />
           <Link href="/upload" className={`${btn.primary} mt-6`}>
             Pick a sheet
@@ -399,6 +399,7 @@ export default function Preview() {
         status={status}
         error={problem}
         noteId={noteId}
+        sample={sampleId !== null}
         note={
           status === "flagged" ? (
             <span className="flex items-center justify-between gap-2">
@@ -407,7 +408,7 @@ export default function Preview() {
                 type="button"
                 onClick={() => confirmAsRead(f.normKey)}
                 aria-label={`${f.label} matches my sheet`}
-                className="-my-1 -mr-2 min-h-tap shrink-0 rounded-control px-2 font-bold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
+                className="-my-2 -mr-2 min-h-tap shrink-0 rounded-control px-2 font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
               >
                 It matches
               </button>
@@ -431,11 +432,11 @@ export default function Preview() {
                 setFocusKey(f.normKey);
               }}
               aria-label={`Edit ${f.label}`}
-              className="-my-1.5 -mr-2 flex min-h-tap items-center gap-1.5 rounded-control px-2 hover:bg-on-canvas/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+              className="-my-1.5 -mr-2 flex min-h-tap items-center gap-1.5 rounded-control px-2 hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
             >
               <span>
                 {value !== null && f.format ? f.format(value) : value}
-                {!f.format && <span className="ml-0.5 text-2xs font-medium opacity-80">{f.unit}</span>}
+                {!f.format && <span className="ml-0.5 text-2xs font-medium text-ink-muted">{f.unit}</span>}
               </span>
               <Icon name="pencil" size={14} className="text-on-canvas-muted" />
             </button>
@@ -447,7 +448,7 @@ export default function Preview() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <div className="px-7 pb-12 pt-12 text-on-canvas">
+      <div className="px-5 pb-12 pt-12 text-on-canvas">
         <ScreenHeader
           title="Check your numbers"
           subtitle="Compare them with your sheet, then confirm."
@@ -465,7 +466,9 @@ export default function Preview() {
         {SECTIONS.map((section) => (
           <section key={section.title} className="mt-6">
             <h2 className="text-subheading">{section.title}</h2>
-            <dl className="mt-2">{section.fields.map(renderRow)}</dl>
+            <Card className="mt-2 px-4 py-1">
+              <dl>{section.fields.map(renderRow)}</dl>
+            </Card>
           </section>
         ))}
 

@@ -1,13 +1,16 @@
 // Where a value came from, always in words (docs/visual-redesign.md, Provenance).
 // The style only backs the text up; it never carries the meaning alone.
 
-export type SourceKind = "computed" | "sample" | "sheet" | "checked" | "typed" | "written" | "template";
+export type SourceKind = "computed" | "sample" | "sheet" | "checked" | "sample-sheet" | "sample-checked" | "typed" | "written" | "template";
 
 const SOURCES: Record<SourceKind, { text: string; tone: string; dot?: boolean }> = {
   computed: { text: "computed", tone: "text-brand-strong", dot: true },
   sample: { text: "computed from a sample sheet", tone: "text-brand-strong", dot: true },
   sheet: { text: "from your sheet", tone: "text-ink-muted" },
   checked: { text: "from your sheet, checked by you", tone: "text-ink-muted" },
+  // A sample sheet is not the person's own, so "your sheet" would be untrue.
+  "sample-sheet": { text: "from a sample sheet", tone: "text-ink-muted" },
+  "sample-checked": { text: "from a sample sheet, checked by you", tone: "text-ink-muted" },
   typed: { text: "typed by you", tone: "text-ink" },
   written: { text: "written by AI around your numbers", tone: "text-ink-muted" },
   // The fallback narrative: no AI involved, so it must not say "written by AI".
