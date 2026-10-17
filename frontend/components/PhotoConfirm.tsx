@@ -35,28 +35,28 @@ export default function PhotoConfirm({
         onClick={onBack}
         disabled={busy}
         aria-label="Back"
-        className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] self-start rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="relative inline-flex h-[28px] w-[75px] after:absolute after:inset-x-0 after:-inset-y-2 items-center justify-center gap-[5px] self-start rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-xs font-bold tracking-[0.04em] text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <Icon name="arrowLeft" size={16} />
         <span aria-hidden="true">Back</span>
       </button>
 
-      <div className="mt-[32px] min-h-0 flex-1 overflow-hidden rounded-[15px] bg-black/30">
+      <div className="mt-[32px] min-h-0 flex-1 overflow-hidden rounded-card bg-canvas-deep/40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="The photo you're about to send" src={photo} className="size-full object-contain" />
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 text-center text-[12px] text-rose-300">
+        <p role="alert" className="mt-3 rounded-control bg-danger-soft px-3 py-2 text-center text-xs font-medium text-danger">
           {error}
         </p>
       )}
 
-      <button type="button" onClick={onAlternate} disabled={busy} className={`${btn.light} mt-[23px] text-black`}>
+      <button type="button" onClick={onAlternate} disabled={busy} className={`${btn.light} mt-6`}>
         <Icon name={alternateIcon} size={16} className="text-brand" />
         {alternateLabel}
       </button>
-      <button type="button" onClick={onConfirm} disabled={busy} className={`${btn.primary} mt-[10px]`}>
+      <button type="button" onClick={onConfirm} disabled={busy} className={`${btn.primary} mt-3`}>
         {busy ? "Sending…" : "Confirm and Analyze"}
         {!busy && <Icon name="arrowRight" size={16} />}
       </button>
