@@ -1,8 +1,7 @@
 "use client";
 
-// Shared building blocks for the Figma redesign. Before this, every page
-// copy-pasted the same card/button/input classes. Tokens follow the Figma file:
-// light gradient cards, teal gradient primary buttons, translucent grey inputs.
+// Shared building blocks. Every color, size and radius here comes from the
+// design tokens in app/globals.css; no raw hex in this file.
 
 import { useEffect, useId, useRef, useState } from "react";
 import Icon, { type IconName } from "./Icon";
@@ -10,27 +9,27 @@ import Icon, { type IconName } from "./Icon";
 // --- Class tokens -----------------------------------------------------------
 
 const btnBase =
-  "flex h-[40px] w-full items-center justify-center gap-[10px] rounded-[8px] px-[10px] text-[14px] font-bold tracking-[0.02em] transition-[opacity,filter] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#117d69] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-tap w-full items-center justify-center gap-2.5 rounded-control px-4 text-sm font-bold tracking-[0.02em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const btn = {
   /** Teal gradient, the main action on a screen. */
-  primary: `${btnBase} bg-gradient-to-b from-[#117d69] to-[#116e5d] text-[#fcfcfc] shadow-sm hover:brightness-110`,
+  primary: `${btnBase} bg-brand text-on-canvas shadow-button hover:bg-brand-strong`,
   /** Light grey, a neutral alternative (Google, Cancel, Retake). */
-  secondary: `${btnBase} bg-[#eaeaea] text-black hover:brightness-95`,
+  secondary: `${btnBase} bg-surface-muted text-ink hover:bg-line`,
   /** White card-style button on dark screens (Edit, Discard, Choose other file). */
-  light: `${btnBase} bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] text-[#117d69] shadow-sm hover:brightness-95`,
+  light: `${btnBase} bg-surface text-brand-strong shadow-card hover:bg-surface-muted`,
   /** Translucent teal, the soft alternative (Continue as a Guest). */
-  soft: `${btnBase} bg-gradient-to-b from-[rgba(17,125,105,0.21)] to-[rgba(8,81,67,0.21)] text-[#117d69] hover:brightness-95`,
+  soft: `${btnBase} bg-brand-soft text-brand-strong hover:bg-line`,
   /** Destructive confirm in a dialog. */
-  danger: `${btnBase} bg-gradient-to-b from-[#c0392b] to-[#a93226] text-white shadow-sm hover:brightness-110`,
+  danger: `${btnBase} bg-danger text-on-canvas hover:opacity-90`,
 };
 
 export const cardClass =
-  "rounded-[15px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] text-black shadow-[0_4px_16px_rgba(0,0,0,0.18)]";
+  "rounded-card bg-surface text-ink shadow-card";
 
 /** Shared input shell so text inputs and selects line up exactly. */
 const inputShell =
-  "h-[35px] w-full rounded-[8px] border border-[#d9d9d9] bg-[rgba(217,217,217,0.5)] text-[12px] text-black placeholder:text-black/50 focus:border-[#117d69] focus:outline-none focus:ring-1 focus:ring-[#117d69]";
+  "h-tap w-full rounded-control border border-line bg-field text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
 
 // --- Layout -----------------------------------------------------------------
 
@@ -50,7 +49,7 @@ export function Card({
 export function PhotoBackdrop({
   src,
   className = "absolute inset-0",
-  fade = "from-[rgba(62,62,62,0.7)] to-[rgba(34,34,34,0.7)]",
+  fade = "from-canvas/70 to-canvas-deep/70",
 }: {
   src: string;
   className?: string;
@@ -77,14 +76,14 @@ export function Tag({
   className?: string;
 }) {
   const tones = {
-    teal: "bg-[#117d69]/20 text-[#0b5e4f]",
-    amber: "bg-amber-200 text-amber-900",
-    rose: "bg-rose-200 text-rose-900",
-    sky: "bg-sky-200 text-sky-900",
+    teal: "bg-brand-soft text-brand-strong",
+    amber: "bg-flag-soft text-flag",
+    rose: "bg-danger-soft text-danger",
+    sky: "bg-info-soft text-info",
   };
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] px-[6px] py-[2px] text-[9px] font-bold ${tones[tone]} ${className}`}
+      className={`inline-flex items-center rounded px-1.5 py-0.5 text-2xs font-bold ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -97,7 +96,7 @@ type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "className">
 
 export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: React.ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="mb-[7px] block text-[12px] tracking-[0.02em] text-black">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-ink">
       {children}
     </label>
   );
@@ -106,7 +105,7 @@ export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: 
 export function FieldError({ id, children }: { id?: string; children?: React.ReactNode }) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="mt-1 text-[10px] font-medium text-rose-700">
+    <p id={id} role="alert" className="mt-1 text-xs font-medium text-danger">
       {children}
     </p>
   );
@@ -135,7 +134,7 @@ export function TextField({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="relative">
         {icon && (
-          <span className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 text-[#464646]">
+          <span className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 text-ink-muted">
             <Icon name={icon} size={16} />
           </span>
         )}
@@ -176,7 +175,7 @@ export function PasswordField(props: Omit<InputProps, "type"> & {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? `Hide ${props.label.toLowerCase()}` : `Show ${props.label.toLowerCase()}`}
           aria-pressed={visible}
-          className="rounded p-[2px] text-[#464646] hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#117d69]"
+          className="grid size-9 place-items-center rounded text-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Icon name={visible ? "eyeOff" : "eye"} size={16} />
         </button>
@@ -217,7 +216,7 @@ export function SelectField({
           required={required}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={error ? true : undefined}
-          className={`${inputShell} appearance-none pl-[15px] pr-[36px] ${value ? "" : "text-black/50"}`}
+          className={`${inputShell} appearance-none pl-[15px] pr-[36px] ${value ? "" : "text-ink-muted"}`}
         >
           {placeholder && (
             <option value="" disabled>
@@ -225,12 +224,12 @@ export function SelectField({
             </option>
           )}
           {options.map((o) => (
-            <option key={o.value} value={o.value} className="text-black">
+            <option key={o.value} value={o.value} className="text-ink">
               {o.label}
             </option>
           ))}
         </select>
-        <span className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-[#464646]">
+        <span className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-ink-muted">
           <Icon name="caretDown" size={16} />
         </span>
       </div>
@@ -255,12 +254,12 @@ export function RadioGroup<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="mb-[10px] text-[12px] tracking-[0.02em] text-black">{label}</legend>
-      <div className="flex gap-[60px]">
+      <legend className="mb-1.5 text-xs font-medium text-ink">{label}</legend>
+      <div className="flex gap-6">
         {options.map((o) => {
           const checked = value === o.value;
           return (
-            <label key={o.value} className="flex cursor-pointer items-center gap-[10px] text-[12px] font-bold">
+            <label key={o.value} className="flex min-h-tap cursor-pointer items-center gap-2.5 pr-4 text-sm font-bold">
               <input
                 type="radio"
                 name={name}
@@ -271,9 +270,9 @@ export function RadioGroup<T extends string>({
               />
               <span
                 aria-hidden="true"
-                className={`flex size-[16px] items-center justify-center rounded-full border-2 border-[#117d69] peer-focus-visible:ring-2 peer-focus-visible:ring-[#117d69] peer-focus-visible:ring-offset-1`}
+                className={"flex size-5 items-center justify-center rounded-full border-2 border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-1"}
               >
-                {checked && <span className="size-[8px] rounded-full bg-[#117d69]" />}
+                {checked && <span className="size-2.5 rounded-full bg-brand" />}
               </span>
               {o.label}
             </label>
@@ -300,17 +299,17 @@ export function OptionCards<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="mb-[7px] text-[12px] tracking-[0.02em] text-black">{label}</legend>
-      <div className="flex flex-col gap-[5px]">
+      <legend className="mb-1.5 text-xs font-medium text-ink">{label}</legend>
+      <div className="flex flex-col gap-2">
         {options.map((o) => {
           const checked = value === o.value;
           return (
             <label
               key={o.value}
-              className={`flex h-[35px] cursor-pointer items-center gap-[10px] rounded-[8px] border px-[15px] text-[12px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#117d69] ${
+              className={`flex min-h-tap cursor-pointer items-center gap-2.5 rounded-control border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
                 checked
-                  ? "border-2 border-[#117d69] bg-[rgba(217,217,217,0.5)] font-bold"
-                  : "border-[#d9d9d9] bg-[rgba(217,217,217,0.5)]"
+                  ? "border-brand bg-brand-soft font-bold text-brand-strong"
+                  : "border-line bg-field"
               }`}
             >
               <input
@@ -409,9 +408,9 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${cardClass} max-h-[90vh] w-full overflow-y-auto p-[25px] focus:outline-none ${widthClass}`}
+        className={`${cardClass} max-h-[90vh] w-full overflow-y-auto p-6 focus:outline-none ${widthClass}`}
       >
-        <h2 id={titleId} className="flex items-start justify-center gap-2 text-center text-[20px] font-bold leading-tight">
+        <h2 id={titleId} className="flex items-start justify-center gap-2 text-center text-xl font-bold leading-tight">
           {icon}
           <span>{title}</span>
         </h2>
@@ -449,9 +448,9 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={busy ? () => {} : onCancel} title={title} dismissible={!busy}>
-      <p className="mt-3 text-center text-[12px] leading-relaxed text-black/70">{body}</p>
-      {error && <p role="alert" className="mt-3 text-center text-[11px] font-medium text-rose-700">{error}</p>}
-      <div className="mt-6 flex gap-[9px]">
+      <p className="mt-3 text-center text-sm leading-relaxed text-ink-muted">{body}</p>
+      {error && <p role="alert" className="mt-3 text-center text-xs font-medium text-danger">{error}</p>}
+      <div className="mt-6 flex gap-2">
         <button type="button" className={btn.secondary} onClick={onCancel} disabled={busy}>
           {cancelLabel}
         </button>
@@ -472,7 +471,7 @@ export function ConfirmDialog({
 /** "Or" divider between button groups. */
 export function OrDivider({ label = "Or" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-[16px] text-[10px] text-current opacity-60" aria-hidden="true">
+    <div className="flex items-center gap-4 text-2xs text-current opacity-70" aria-hidden="true">
       <span className="h-px flex-1 bg-current" />
       {label}
       <span className="h-px flex-1 bg-current" />
@@ -483,7 +482,7 @@ export function OrDivider({ label = "Or" }: { label?: string }) {
 /** The Google "G" built from the existing four-part logo SVGs. */
 export function GoogleLogo() {
   return (
-    <span className="relative size-[16px]" aria-hidden="true">
+    <span className="relative size-4" aria-hidden="true">
       {[1, 2, 3, 4].map((n) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={n} alt="" src={`/icons/auth/google-${n}.svg`} className="absolute inset-0 size-full" />
