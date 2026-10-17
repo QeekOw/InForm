@@ -11,6 +11,54 @@
   --font-sans: var(--font-geist-sans);
 }
 
+/* Design tokens: the only place raw colors and sizes live (docs/redesign-trial.md).
+   Each becomes a Tailwind utility, e.g. --color-brand -> bg-brand / text-brand. */
+/* static: also emit every token as a CSS variable, for the plain CSS below. */
+@theme static {
+  /* Brand teal */
+  --color-brand: #117d69;
+  --color-brand-strong: #0b5e4f; /* hover, and teal text on light surfaces */
+  --color-brand-soft: #e8f3f0; /* tinted fills on light surfaces */
+  --color-brand-bright: #7ee0cf; /* teal text on dark screens (brand on canvas is only 2.1:1) */
+
+  /* Dark screens */
+  --color-canvas: #3e3e3e;
+  --color-canvas-deep: #222222;
+  --color-on-canvas: #fcfcfc;
+  --color-on-canvas-muted: rgb(252 252 252 / 0.72);
+
+  /* Light cards and fields */
+  --color-surface: #fcfcfc;
+  --color-surface-muted: #f3f3f3;
+  --color-field: #f1f3f2;
+  --color-line: #dfe3e1;
+  --color-ink: #171717;
+  --color-ink-muted: #555d59;
+
+  /* Status */
+  --color-flag: #b45309;
+  --color-flag-soft: #fef3c7;
+  --color-danger: #b42318;
+  --color-danger-soft: #fee4e2;
+  --color-info: #075985;
+  --color-info-soft: #e0f2fe;
+
+  /* Type: 11px is the floor, for small labels only; body text starts at text-sm. */
+  --text-2xs: 11px;
+  --text-2xs--line-height: 1.35;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.45;
+
+  /* Shape */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.18);
+  --shadow-button: 0 2px 5px rgb(17 125 105 / 0.2);
+
+  /* 44px: the minimum height of anything tappable */
+  --spacing-tap: 44px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -45,46 +93,46 @@ body {
   margin-top: clamp(12px, 2dvh, 18px);
   padding: clamp(16px, 3dvh, 24px);
   border-radius: 20px;
-  background: #fcfcfc;
+  background: var(--color-surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
 .sign-in-card label {
   margin-bottom: 6px;
-  color: #282d2b;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 500;
 }
 
 .sign-in-card input {
   height: 44px;
-  border: 1px solid #e2e6e4;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: #f7f8f7;
+  background: var(--color-field);
   padding-top: 0;
   padding-bottom: 0;
   font-size: 14px;
 }
 
 .sign-in-card input[aria-invalid="true"] {
-  border-color: #b42318;
+  border-color: var(--color-danger);
 }
 
 .sign-in-card input[aria-invalid="true"]:focus {
-  --tw-ring-color: #b42318;
+  --tw-ring-color: var(--color-danger);
 }
 
 .sign-in-card input::placeholder {
-  color: #737a77;
+  color: var(--color-ink-muted);
 }
 
 .sign-in-card .pointer-events-none {
-  color: #68716d;
+  color: var(--color-ink-muted);
 }
 
 .sign-in-notice {
-  background: #f5f7f6;
-  color: #303633;
+  background: var(--color-field);
+  color: var(--color-ink);
 }
 
 .sign-in-card [role="alert"] {
@@ -99,13 +147,13 @@ body {
 .sign-in-forgot {
   min-height: 28px;
   margin-top: 4px;
-  color: #555d59;
+  color: var(--color-ink-muted);
   font-size: 12px;
   text-underline-offset: 2px;
 }
 
 .sign-in-forgot:hover {
-  color: #117d69;
+  color: var(--color-brand);
 }
 
 .sign-in-card button[aria-label^="Show "],
@@ -127,48 +175,48 @@ body {
 
 .sign-in-submit {
   margin-top: clamp(4px, 1dvh, 8px) !important;
-  background: #117d69;
-  box-shadow: 0 2px 5px rgba(17, 125, 105, 0.2);
+  background: var(--color-brand);
+  box-shadow: var(--shadow-button);
 }
 
 .sign-in-submit:hover:not(:disabled) {
-  background: #0d6e5c;
+  background: var(--color-brand-strong);
   filter: none;
 }
 
 .sign-in-submit:active:not(:disabled) {
-  background: #0b5c4d;
+  background: var(--color-brand-strong);
 }
 
 .sign-in-divider {
   margin-block: clamp(14px, 2dvh, 20px);
-  color: #636b67;
+  color: var(--color-ink-muted);
 }
 
 .sign-in-google {
-  border: 1px solid #e6e9e7;
-  background: #f7f8f7;
+  border: 1px solid var(--color-line);
+  background: var(--color-field);
 }
 
 .sign-in-google:hover {
-  background: #eef1ef;
+  background: var(--color-surface-muted);
   filter: none;
 }
 
 .sign-in-guest {
   margin-top: 10px !important;
-  border: 1px solid rgba(17, 125, 105, 0.18);
-  background: #e8f3f0;
-  color: #0b6f5d;
+  border: 1px solid var(--color-line);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
 }
 
 .sign-in-guest:hover {
-  background: #dceee9;
+  background: var(--color-line);
   filter: none;
 }
 
 .sign-in-notice {
-  border: 1px solid rgba(17, 125, 105, 0.16);
+  border: 1px solid var(--color-line);
   font-size: 12px;
 }
 
