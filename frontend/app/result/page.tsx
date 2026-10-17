@@ -8,7 +8,8 @@ import InfoSheet from "@/components/InfoSheet";
 import { Narrative } from "@/components/Narrative";
 import PhoneFrame from "@/components/PhoneFrame";
 import ScreenHeader from "@/components/ScreenHeader";
-import { btn, Card, ConfirmDialog, Modal, PhotoBackdrop, Tag } from "@/components/ui";
+import Source from "@/components/Source";
+import { btn, Card, ConfirmDialog, Modal, Tag } from "@/components/ui";
 import ValueRow from "@/components/ValueRow";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/AuthProvider";
@@ -349,14 +350,20 @@ function ResultContent() {
   ]);
   const sheetImage = sampleId ? `${API_URL}/samples/${sampleId}/image` : null;
 
+  const typedCount = READING_ROWS.filter(
+    (row) => correctedSet.has(row.key) || correctedSet.has(row.key.replace("segmental_lean.", "")),
+  ).length;
+  const sheetDetail = [
+    `${READING_ROWS.length} values`,
+    ...(typedCount > 0 ? [`${typedCount} typed by you`] : []),
+  ].join(", ");
+
   const n = state.status === "ready" ? state.plan.nutrition : null;
   const exercisePlan = state.status === "ready" ? state.plan.exercises : null;
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <PhotoBackdrop src="/bg/result.jpg" className="absolute inset-x-0 top-0 h-56" fade="from-canvas/30 via-canvas/70 to-canvas" />
-
-      <div className="relative px-5 pb-12 pt-12 text-on-canvas">
+      <div className="px-5 pb-12 pt-12 text-on-canvas">
         <ScreenHeader
           title="Your plan"
           subtitle={
@@ -409,10 +416,13 @@ function ResultContent() {
         {/* 1. The target and macros lead. */}
         {n && profile && (
           <Card as="section" className="mt-6 p-5">
-            <h2 className="text-xs font-medium text-ink-muted">Daily calorie target</h2>
-            <p className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-display tabular-nums text-brand-strong">{fmt(n.target_calories_kcal)}</span>
-              <span className="text-sm font-medium text-ink-muted">kcal a day</span>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-medium text-ink-muted">Daily calorie target</h2>
+              <Source kind="computed" />
+            </div>
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+              <span className="text-hero tabular-nums text-brand-strong">{fmt(n.target_calories_kcal)}</span>
+              <span className="text-sm text-ink-muted">kcal a day</span>
             </p>
             <dl className="mt-4 grid grid-cols-4 gap-2 border-t border-line pt-4">
               {(
@@ -425,15 +435,15 @@ function ResultContent() {
               ).map(([label, grams]) => (
                 <div key={label}>
                   <dt className="text-2xs font-medium text-ink-muted">{label}</dt>
-                  <dd className="text-subheading tabular-nums">
+                  <dd className="mt-0.5 text-subheading tabular-nums">
                     {fmt(grams)}
-                    <span className="ml-0.5 text-2xs font-medium text-ink-muted">g</span>
+                    <span className="ml-0.5 text-2xs font-normal text-ink-muted">g</span>
                   </dd>
                 </div>
               ))}
             </dl>
             <div className="-mb-3 mt-1 flex items-center justify-between gap-2 text-xs text-ink-muted">
-              <span>
+              <span className="tabular-nums">
                 BMR {fmt(n.bmr_kcal)} · TDEE {fmt(n.tdee_kcal)} kcal
               </span>
               <InfoSheet title="How your target is worked out" label="How?" className="-mr-2 px-2 text-brand-strong">
@@ -472,7 +482,7 @@ function ResultContent() {
             ) : (
               <>
                 {exercisePlan.detected_imbalances.length > 0 && (
-                  <div className="mt-2 rounded-control bg-flag-soft px-3 py-2 text-xs text-flag">
+                  <div className="mt-3 rounded-card bg-flag-soft px-4 py-3 text-xs text-flag">
                     <p className="font-bold">Imbalance detected</p>
                     <ul className="mt-1 list-disc space-y-0.5 pl-4">
                       {exercisePlan.detected_imbalances.map((i) => (
@@ -483,17 +493,18 @@ function ResultContent() {
                   </div>
                 )}
                 {exercisePlan.unconfirmed_imbalance_pairs.length > 0 && (
-                  <div className="mt-2 rounded-control bg-flag-soft px-3 pt-2 text-xs text-flag">
-                    <p>
-                      We didn&apos;t check balance for your{" "}
-                      {exercisePlan.unconfirmed_imbalance_pairs.join(" and ")} because those numbers
-                      weren&apos;t confirmed.
+                  <div className="mt-3 rounded-card bg-flag-soft px-4 pt-3 text-flag">
+                    <p className="text-xs font-bold">
+                      Not checked: {exercisePlan.unconfirmed_imbalance_pairs.join(" and ")} balance
+                    </p>
+                    <p className="mt-1 text-sm">
+                      Those numbers weren&apos;t confirmed, so we skipped balance advice.
                     </p>
                     <Link
                       href="/preview"
-                      className="inline-flex min-h-tap items-center font-bold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
+                      className="inline-flex min-h-tap items-center text-sm font-medium underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
                     >
-                      Check them to get balance advice
+                      Check them
                     </Link>
                   </div>
                 )}
@@ -502,12 +513,12 @@ function ResultContent() {
             <Card className="mt-3">
               <ul className="divide-y divide-line">
                 {exercisePlan.exercises.map((ex) => (
-                  <li key={ex.name} className="px-4 py-3">
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
+                  <li key={ex.name} className="px-5 py-4">
+                    <p className="flex items-start justify-between gap-3 text-subheading">
                       {ex.name}
-                      <Tag>{MOVEMENT_TYPES[ex.movement_type]}</Tag>
+                      <Tag className="mt-0.5 shrink-0">{MOVEMENT_TYPES[ex.movement_type]}</Tag>
                     </p>
-                    <p className="mt-0.5 text-xs text-ink-muted">
+                    <p className="mt-1 text-xs text-ink-muted">
                       Target: {ex.target}
                       {ex.equipment ? ` (${ex.equipment})` : ""}
                     </p>
@@ -520,13 +531,13 @@ function ResultContent() {
 
         {/* 3. The numbers beside the sheet they came from, collapsed. */}
         {profile && reading && (
-          <Disclosure title="Your sheet and numbers" className="mt-8">
+          <Disclosure title="Your sheet and numbers" detail={sheetDetail} className="mt-3">
             {sheetImage ? (
               <button
                 type="button"
                 onClick={() => setDialog("sheet")}
                 aria-label="View the full sheet"
-                className="relative block h-32 w-full overflow-hidden rounded-control bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                className="relative mt-3 block h-32 w-full overflow-hidden rounded-control bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img alt="" src={sheetImage} className="size-full object-cover object-top" />
@@ -536,7 +547,7 @@ function ResultContent() {
                 </span>
               </button>
             ) : (
-              <p className="flex items-center gap-2 text-xs text-on-canvas-muted">
+              <p className="mt-3 flex items-center gap-2 text-xs text-ink-muted">
                 <Icon name="image" size={16} />
                 Your photo isn&apos;t kept once your plan is built.
               </p>
@@ -742,23 +753,28 @@ function ResultContent() {
   );
 }
 
-/** A collapsed section on the dark screen, opened by a 44px summary row. */
+/** A collapsed card, opened by a 44px summary row with a one-line mono detail. */
 function Disclosure({
   title,
+  detail,
   className = "",
   children,
 }: {
   title: string;
+  detail: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <details className={`group rounded-card bg-surface shadow-card ${className}`}>
-      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 rounded-card px-4 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong [&::-webkit-details-marker]:hidden">
-        {title}
+    <details className={`group rounded-card bg-surface text-ink shadow-card ${className}`}>
+      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 rounded-card px-5 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-subheading">{title}</span>
+          <span className="font-mono text-2xs text-ink-muted">{detail}</span>
+        </span>
         <Icon name="caretDown" size={20} className="shrink-0 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="px-4 pb-4">{children}</div>
+      <div className="border-t border-line px-5 pb-4">{children}</div>
     </details>
   );
 }
