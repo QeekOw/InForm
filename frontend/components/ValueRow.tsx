@@ -27,19 +27,26 @@ export default function ValueRow({
   unit,
   status,
   note,
+  error,
+  noteId,
 }: {
   label: string;
-  value: string | number | null;
+  /** The value, or an input or button when the value is editable in place. */
+  value: React.ReactNode;
   unit?: string;
   status?: ValueStatus | null;
   /** Overrides the default note for flagged and unread values. */
   note?: React.ReactNode;
+  /** Why the value can't be accepted yet. Shown in place of any note. */
+  error?: string | null;
+  /** Id of the note, so an input can point aria-describedby at it. */
+  noteId?: string;
 }) {
-  const shownNote = status === "flagged" || status === "unread" ? (note ?? NOTE[status]) : null;
+  const shownNote = error || (status === "flagged" || status === "unread" ? (note ?? NOTE[status]) : null);
   return (
     <div className="flex flex-wrap items-center gap-x-2 py-1.5 text-xs">
       <dt className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate">{label}</span>
+        <span>{label}</span>
         {status && <Tag tone={BADGE[status].tone}>{BADGE[status].text}</Tag>}
       </dt>
       <dd className="shrink-0 font-bold tabular-nums">
@@ -48,8 +55,10 @@ export default function ValueRow({
       </dd>
       {shownNote && (
         <dd
+          id={noteId}
+          role={error ? "alert" : undefined}
           className={`mt-1 w-full rounded-control px-2 py-1 text-2xs font-medium ${
-            status === "unread" ? "bg-danger-soft text-danger" : "bg-flag-soft text-flag"
+            error || status === "unread" ? "bg-danger-soft text-danger" : "bg-flag-soft text-flag"
           }`}
         >
           {shownNote}

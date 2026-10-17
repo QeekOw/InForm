@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  confirmBlocker,
   getUnresolvedFlagged,
   parseAndValidateFieldInput,
   updateFieldCorrection,
@@ -31,4 +32,11 @@ it("records only changed values, including when retyping or reverting the origin
     .toEqual({});
   expect(updateFieldCorrection({ weight_kg: { value: 71 } }, "weight_kg", null, 70))
     .toEqual({});
+});
+
+it("blocks Confirm on blank, then invalid, then unchecked flagged values", () => {
+  expect(confirmBlocker(["Weight"], ["Trunk"], ["Left Arm"])).toBe("Fill in: Weight.");
+  expect(confirmBlocker([], ["Trunk", "Weight"], ["Left Arm"])).toBe("Fix: Trunk, Weight.");
+  expect(confirmBlocker([], [], ["Left Arm"])).toBe("Check against your sheet: Left Arm.");
+  expect(confirmBlocker([], [], [])).toBeNull();
 });

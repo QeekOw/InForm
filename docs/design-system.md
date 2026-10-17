@@ -70,7 +70,7 @@ Class strings, used as `className={btn.primary}` on a `<button>` or `<Link>`. Al
 
 ### Values and status
 
-- `ValueRow`: one extracted value (label, value, unit). Put rows inside a `<dl>`. `status` adds a text badge: `flagged` (Check), `unread` (Not read), `edited` (Edited), `checked` (Checked). Flagged and unread rows also show a short note under the value, always visible. `note` replaces the default note text.
+- `ValueRow`: one extracted value (label, value, unit). Put rows inside a `<dl>`. `status` adds a text badge: `flagged` (Check), `unread` (Not read), `edited` (Edited), `checked` (Checked). Flagged and unread rows also show a short note under the value, always visible. `note` replaces the default note text. For in-place editing, `value` can be an input or a button; `error` shows why a value can't be accepted yet, in place of the note.
 - `Tag`: small pill with tones `teal`, `amber`, `rose`, `sky`.
 - `FieldStatus` markers (`FlagMarker`, `EditedMarker`, `CheckedMarker`, `NoteBubble`): the current Preview and Result markers. `ValueRow` replaces them as those screens are redesigned.
 

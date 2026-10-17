@@ -280,3 +280,16 @@ export function getUnresolvedFlagged(
     .map(normalizeFieldKey)
     .filter((f) => !correctedKeys.has(f) && !confirmedSet.has(f));
 }
+
+/**
+ * Why Confirm is still disabled on the review screen, most urgent first, or
+ * null when nothing blocks it. The fail-closed gate (issue #39, ADR-0008): no
+ * plan is built from a value that is missing, invalid, or flagged and unchecked.
+ * All three lists are field labels.
+ */
+export function confirmBlocker(blank: string[], invalid: string[], unresolvedFlagged: string[]): string | null {
+  if (blank.length > 0) return `Fill in: ${blank.join(", ")}.`;
+  if (invalid.length > 0) return `Fix: ${invalid.join(", ")}.`;
+  if (unresolvedFlagged.length > 0) return `Check against your sheet: ${unresolvedFlagged.join(", ")}.`;
+  return null;
+}
