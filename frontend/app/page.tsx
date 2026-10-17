@@ -4,9 +4,24 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
-import { btn, PhotoBackdrop, Wordmark } from "@/components/ui";
+import Source from "@/components/Source";
+import { btn, Card, Tag, Wordmark } from "@/components/ui";
 import { useAuth } from "@/lib/AuthProvider";
 
+// No stored run holds a calorie target: data/samples/extractions.json has sheet
+// readings only, and a target also needs a profile. These are compute_targets()
+// output (src/inform/nutrition_engine.py) for the stored synthetic_270_clean read
+// (lean body mass 39.0 kg) with fat loss and very active (1.725), rounded for
+// display. Re-run it if the engine or that sample changes.
+const SAMPLE_PLAN = {
+  calories: 1591,
+  macros: [
+    { label: "Protein", grams: 94 },
+    { label: "Carbs", grams: 205 },
+    { label: "Fats", grams: 44 },
+    { label: "Fiber", grams: 22 },
+  ],
+};
 
 const KEY_READINGS = [
   {
@@ -30,119 +45,155 @@ export default function Home() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <section className="relative flex min-h-full flex-col px-7 pb-6">
-        <PhotoBackdrop
-          src="/bg/hero.jpg"
-          fade="from-canvas-deep/60 via-canvas/40 to-canvas"
-        />
+      <section className="flex min-h-full flex-col px-5 pt-6 pb-4 text-on-canvas">
+        <Wordmark />
 
-        <div className="relative mt-16 flex justify-center">
-          <Wordmark />
-        </div>
+        <h1 className="mt-10 text-display">
+          Your InBody sheet, turned into a plan.
+        </h1>
+        <p className="mt-3 text-sm text-on-canvas-muted">
+          Photograph the printout and check what we read. The plan is computed
+          from it.
+        </p>
 
-        <div className="relative mt-auto pt-16 text-on-canvas">
-          <h1 className="text-display">Know Your Body. Move With Purpose.</h1>
-          <p className="mt-2 text-sm text-on-canvas-muted">
-            Photograph your InBody sheet and get a calorie target and workout built from it.
+        <Card as="section" className="mt-6 p-5">
+          <h2 className="sr-only">A sample plan</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Tag>Sample</Tag>
+            <Source kind="sample" />
+          </div>
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-hero tabular-nums text-ink">
+              {SAMPLE_PLAN.calories.toLocaleString("en-US")}
+            </span>
+            <span className="text-sm text-ink-muted">kcal a day</span>
           </p>
+          <dl className="mt-4 grid grid-cols-4 gap-2">
+            {SAMPLE_PLAN.macros.map((m) => (
+              <div key={m.label}>
+                <dt className="text-xs text-ink-muted">{m.label}</dt>
+                <dd className="text-heading tabular-nums text-ink">
+                  {m.grams}
+                  <span className="text-xs font-normal text-ink-muted">g</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
 
-          <div className="mt-6 space-y-3">
-            {loading ? (
-              <>
-                <div className="h-tap animate-pulse rounded-control bg-on-canvas/10" />
-                <div className="h-tap animate-pulse rounded-control bg-on-canvas/10" />
-              </>
-            ) : account ? (
-              <Link href="/dashboard" className={btn.primary}>
-                Go to your dashboard
+        <div className="mt-6 space-y-3">
+          {loading ? (
+            <>
+              <div className="h-12 animate-pulse rounded-full bg-line" />
+              <div className="h-12 animate-pulse rounded-full bg-line" />
+            </>
+          ) : account ? (
+            <Link href="/dashboard" className={btn.primary}>
+              Go to your dashboard
+              <Icon name="arrowRight" size={20} />
+            </Link>
+          ) : (
+            <>
+              <Link href="/upload" className={btn.primary}>
+                Scan a sheet
                 <Icon name="arrowRight" size={20} />
               </Link>
-            ) : (
-              <>
-                <Link href="/upload" className={btn.primary}>
-                  Scan a sheet
-                  <Icon name="arrowRight" size={20} />
-                </Link>
-                <Link href="/sign-in" className={btn.secondary}>
-                  Sign in
-                </Link>
-              </>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-x-4 text-on-canvas-muted">
-            <InfoSheet title="What is an InBody report?" label="What's an InBody sheet?">
-              <p>
-                An InBody machine measures your body composition by passing a small electrical
-                current through you and reading how easily it travels. Muscle holds a lot of water
-                and conducts well; fat does not. From that, it prints a sheet breaking your total
-                weight down into skeletal muscle, body fat, and body water, limb by limb.
-              </p>
-              <p>
-                Those numbers are more useful than weight alone, and they&apos;re what this app
-                works from. It reads your sheet, then builds a daily calorie and macronutrient
-                target and an exercise list around what it actually measured.
-              </p>
-              <ul className="space-y-2 pt-1">
-                {KEY_READINGS.map((item) => (
-                  <li key={item.title} className="rounded-control bg-brand-soft px-3 py-2">
-                    <p className="text-xs font-bold text-brand-strong">{item.title}</p>
-                    <p className="text-xs text-ink">{item.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </InfoSheet>
-
-            <InfoSheet title="Privacy and disclaimer" label="Privacy and disclaimer">
-              <h3 className={sheetHeading}>A student passion project</h3>
-              <p>
-                InForm is an academic research prototype built by a student, not a product and not
-                a company. It&apos;s shared openly so you can see how it works and judge it for
-                yourself.
-              </p>
-
-              <h3 className={sheetHeading}>What happens to your sheet?</h3>
-              <ul className="list-disc space-y-1.5 pl-4">
-                <li>
-                  <strong>This session only.</strong> If you upload or photograph a sheet, the image
-                  is held in memory just long enough for you to check the extracted numbers against
-                  it.
-                </li>
-                <li>
-                  <strong>Never stored.</strong> The image is never written to a database, cloud
-                  storage, disk, or logs.
-                </li>
-                <li>
-                  <strong>Dropped when you&apos;re done.</strong> Once you save or discard a scan,
-                  the image is gone. Only the numbers remain, and only if you saved them.
-                </li>
-                <li>
-                  <strong>An account is optional.</strong> The whole flow works without one.
-                  Signing up only adds saving your scans so you can see changes over time.
-                </li>
-              </ul>
-
-              <h3 className={sheetHeading}>Not medical advice</h3>
-              <p>
-                The calorie targets, macronutrient splits and exercises here are produced by
-                published formulas and fixed rules. They are general fitness information, not a
-                diagnosis, prescription, or treatment plan, and they take no account of any medical
-                condition, medication, injury, pregnancy, or eating disorder. Talk to a doctor or a
-                registered dietitian before acting on any of it, especially if you have a health
-                condition.
-              </p>
-              <p>
-                Nothing here is a clinical measurement either. The numbers are only as good as the
-                sheet they were read from. When a reading looks doubtful, the app will say so and
-                ask you to check it against your sheet rather than quietly guessing.
-              </p>
-            </InfoSheet>
-          </div>
-
-          <p className="mt-2 text-center text-2xs text-on-canvas-muted">
-            © 2026 InForm. For educational purposes only.
-          </p>
+              <Link href="/sign-in" className={btn.secondary}>
+                Sign in
+              </Link>
+            </>
+          )}
         </div>
+
+        <div className="mt-2 flex justify-center text-brand-strong">
+          <InfoSheet
+            title="What is an InBody report?"
+            label="What's an InBody sheet?"
+          >
+            <p>
+              An InBody machine measures your body composition by passing a
+              small electrical current through you and reading how easily it
+              travels. Muscle holds a lot of water and conducts well; fat does
+              not. From that, it prints a sheet breaking your total weight down
+              into skeletal muscle, body fat, and body water, limb by limb.
+            </p>
+            <p>
+              Those numbers are more useful than weight alone, and they&apos;re
+              what this app works from. It reads your sheet, then builds a daily
+              calorie and macronutrient target and an exercise list around what
+              it actually measured.
+            </p>
+            <ul className="space-y-2 pt-1">
+              {KEY_READINGS.map((item) => (
+                <li
+                  key={item.title}
+                  className="rounded-control bg-brand-soft px-3 py-2"
+                >
+                  <p className="text-xs font-bold text-brand-strong">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-ink">{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </InfoSheet>
+        </div>
+
+        <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pt-10 text-xs text-on-canvas-muted">
+          <span>For educational use only.</span>
+          <InfoSheet
+            title="Privacy and disclaimer"
+            label="Privacy and disclaimer"
+            className="underline"
+          >
+            <h3 className={sheetHeading}>A student passion project</h3>
+            <p>
+              InForm is an academic research prototype built by a student, not a
+              product and not a company. It&apos;s shared openly so you can see
+              how it works and judge it for yourself.
+            </p>
+
+            <h3 className={sheetHeading}>What happens to your sheet?</h3>
+            <ul className="list-disc space-y-1.5 pl-4">
+              <li>
+                <strong>This session only.</strong> If you upload or photograph
+                a sheet, the image is held in memory just long enough for you to
+                check the extracted numbers against it.
+              </li>
+              <li>
+                <strong>Never stored.</strong> The image is never written to a
+                database, cloud storage, disk, or logs.
+              </li>
+              <li>
+                <strong>Dropped when you&apos;re done.</strong> Once you save or
+                discard a scan, the image is gone. Only the numbers remain, and
+                only if you saved them.
+              </li>
+              <li>
+                <strong>An account is optional.</strong> The whole flow works
+                without one. Signing up only adds saving your scans so you can
+                see changes over time.
+              </li>
+            </ul>
+
+            <h3 className={sheetHeading}>Not medical advice</h3>
+            <p>
+              The calorie targets, macronutrient splits and exercises here are
+              produced by published formulas and fixed rules. They are general
+              fitness information, not a diagnosis, prescription, or treatment
+              plan, and they take no account of any medical condition,
+              medication, injury, pregnancy, or eating disorder. Talk to a
+              doctor or a registered dietitian before acting on any of it,
+              especially if you have a health condition.
+            </p>
+            <p>
+              Nothing here is a clinical measurement either. The numbers are
+              only as good as the sheet they were read from. When a reading
+              looks doubtful, the app will say so and ask you to check it
+              against your sheet rather than quietly guessing.
+            </p>
+          </InfoSheet>
+        </footer>
       </section>
     </PhoneFrame>
   );
