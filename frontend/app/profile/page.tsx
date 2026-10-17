@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import PhoneFrame from "@/components/PhoneFrame";
+import ScreenHeader from "@/components/ScreenHeader";
 import { btn, Card, OptionCards, PhotoBackdrop, RadioGroup, SelectField, TextField } from "@/components/ui";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, SEX_OPTIONS } from "@/lib/profileOptions";
 import { useAuth } from "@/lib/AuthProvider";
@@ -38,7 +38,7 @@ export default function Profile() {
   const [lastScanProfile, setLastScanProfile] = useState<UserProfile | null>(null);
 
   // What the person has typed or picked this visit. `null` means "untouched, use
-  // whatever we know about them" â€” so the form's values are *derived* from the
+  // whatever we know about them" — so the form's values are *derived* from the
   // account rather than copied into state when it loads, which would mean
   // reacting to our own data as though it were an external system.
   const [dobEdit, setDobEdit] = useState<string | null>(null);
@@ -152,33 +152,33 @@ export default function Profile() {
   };
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       <PhotoBackdrop src="/bg/signup.jpg" className="absolute inset-0 min-h-full" />
 
-      <div className="relative px-[30px] pb-[40px] pt-[48px]">
+      <div className="relative px-5 pb-12 pt-12 text-on-canvas">
         {/* Reached from the gallery, sign-in and a guest's results, so it walks
             the in-app trail instead of guessing. */}
-        <BackButton fallbackHref="/upload" />
-
-        <h1 className="mt-[72px] text-center text-[40px] font-bold tracking-[0.02em] text-[#fcfcfc]">
-          About You
-        </h1>
-        {(finishingGuestPlan || prefillSource !== "none") && (
-          <p className="mt-1 text-center text-[12px] text-[#fcfcfc]/90">
-            {finishingGuestPlan
-              ? "Your plan needs these details. Fill them in to see it."
+        <ScreenHeader
+          title="About you"
+          subtitle={
+            finishingGuestPlan
+              ? "Your plan needs these details."
               : prefillSource === "account"
-                ? "Filled in from your account. Change anything that's moved on."
-                : "Pre-filled from your last scan. Please re-enter your date of birth."}
-          </p>
-        )}
+                ? "Filled in from your account."
+                : prefillSource === "last-scan"
+                  ? "Filled in from your last scan. Add your date of birth."
+                  : "Used to work out your daily target."
+          }
+          backFallbackHref="/upload"
+          className="px-2"
+        />
 
-        <Card as="form" className="mt-[36px] space-y-[15px] p-[30px]">
+        <Card as="form" className="mt-6 space-y-4 p-5">
           <TextField
             label="Name"
             icon="person"
             autoComplete="name"
-            placeholder="Enter your name (optional)"
+            placeholder="Optional"
             maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -205,7 +205,7 @@ export default function Profile() {
           <OptionCards label="Goals" name="goal" value={goal} onChange={setGoalEdit} options={GOAL_OPTIONS} />
           <button
             type="submit"
-            className={`${btn.primary} !mt-[30px]`}
+            className={`${btn.primary} !mt-6`}
             onClick={(e) => {
               e.preventDefault();
               handleContinue();
