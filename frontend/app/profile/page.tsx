@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PhoneFrame from "@/components/PhoneFrame";
-import ScreenHeader from "@/components/ScreenHeader";
-import { btn, Card, OptionCards, PhotoBackdrop, RadioGroup, SelectField, TextField } from "@/components/ui";
+import BackButton from "@/components/BackButton";
+import { btn, Card, OptionCards, RadioGroup, SelectField, TextField } from "@/components/ui";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, SEX_OPTIONS } from "@/lib/profileOptions";
 import { useAuth } from "@/lib/AuthProvider";
 import { isFinishingGuestPlan, nextAfterProfile } from "@/lib/flow";
@@ -153,27 +153,22 @@ export default function Profile() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <PhotoBackdrop src="/bg/signup.jpg" className="absolute inset-0 min-h-full" />
-
-      <div className="relative px-5 pb-12 pt-12 text-on-canvas">
+      <div className="px-5 pb-12 pt-6 text-on-canvas">
         {/* Reached from the gallery, sign-in and a guest's results, so it walks
             the in-app trail instead of guessing. */}
-        <ScreenHeader
-          title="About you"
-          subtitle={
-            finishingGuestPlan
-              ? "Your plan needs these details."
-              : prefillSource === "account"
-                ? "Filled in from your account."
-                : prefillSource === "last-scan"
-                  ? "Filled in from your last scan. Add your date of birth."
-                  : "Used to work out your daily target."
-          }
-          backFallbackHref="/upload"
-          className="px-2"
-        />
+        <BackButton fallbackHref="/upload" />
+        <h1 className="mt-6 text-display">About you</h1>
+        <p className="mt-2 text-sm text-on-canvas-muted">
+          {finishingGuestPlan
+            ? "Your plan needs these details."
+            : prefillSource === "account"
+              ? "Filled in from your account."
+              : prefillSource === "last-scan"
+                ? "Filled in from your last scan. Add your date of birth."
+                : "Used to work out your daily target."}
+        </p>
 
-        <Card as="form" className="mt-6 space-y-4 p-5">
+        <Card as="form" className="mt-6 space-y-5 p-5">
           <TextField
             label="Name"
             icon="person"
@@ -205,7 +200,7 @@ export default function Profile() {
           <OptionCards label="Goals" name="goal" value={goal} onChange={setGoalEdit} options={GOAL_OPTIONS} />
           <button
             type="submit"
-            className={`${btn.primary} !mt-6`}
+            className={`${btn.primary} !mt-7`}
             onClick={(e) => {
               e.preventDefault();
               handleContinue();
