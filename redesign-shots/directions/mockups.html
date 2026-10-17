@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InForm visual directions</title>
+<!-- Throwaway mockups for docs/visual-redesign.md. Same markup in all three; each direction is tokens plus a few component rules. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  /* Page chrome (not part of any direction) */
+  body { margin: 0; background: #e4e5e7; color: #15171a; font: 14px/1.5 system-ui, sans-serif; }
+  .page { padding: 32px 24px 64px; }
+  .page > h1 { font-size: 20px; margin: 0 0 4px; }
+  .page > p { margin: 0 0 24px; color: #4a4f57; max-width: 70ch; }
+  .dir { margin-bottom: 56px; }
+  .dir > header h2 { font-size: 18px; margin: 0; }
+  .dir > header p { margin: 2px 0 16px; color: #4a4f57; max-width: 80ch; }
+  .phones { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .phone { position: relative; width: 375px; min-height: 812px; overflow: hidden; border-radius: 28px; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 12px 40px rgb(0 0 0 / .12); }
+  .phone::after { content: "812px fold"; position: absolute; left: 0; right: 0; top: 812px; border-top: 1px dashed rgb(220 30 60 / .6); font: 10px/1 monospace; color: rgb(220 30 60 / .8); text-align: right; padding: 2px 8px; pointer-events: none; }
+
+  /* ---------- Shared component structure (driven by tokens) ---------- */
+  .screen { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; min-height: 812px; padding: 24px 20px 32px; box-sizing: border-box; display: flex; flex-direction: column; }
+  .mono { font-family: var(--font-mono); }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+
+  .wordmark { font-weight: 600; font-size: 20px; letter-spacing: -0.02em; height: 44px; display: flex; align-items: center; }
+  .display { font-size: 32px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 600; margin: 28px 0 10px; }
+  .lede { margin: 0; color: var(--muted); font-size: 15px; max-width: 32ch; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--r-control); font: 600 15px/1 var(--font-sans); text-decoration: none; border: 1px solid transparent; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .linkbtn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--link); font-weight: 500; background: none; border: 0; padding: 0; font: inherit; font-weight: 500; }
+
+  .card { background: var(--surface); border-radius: var(--r-card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
+
+  /* Provenance label: words always, style second */
+  .src { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .src.computed { color: var(--link); }
+  .src.typed { color: var(--ink); }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--r-tag); background: var(--soft); color: var(--soft-ink); white-space: nowrap; }
+
+  /* Home */
+  .sample { margin: 28px 0 0; padding: 18px; }
+  .sample-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .kcal { display: flex; align-items: baseline; gap: 8px; }
+  .kcal .big { font-size: 44px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .kcal .unit { color: var(--muted); }
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 16px 0 0; }
+  .macros div { display: flex; flex-direction: column; }
+  .macros dt { font-size: 12px; color: var(--muted); }
+  .macros dd { margin: 0; font-size: 18px; font-weight: 600; }
+  .macros dd small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 1px; }
+  .home .actions { margin-top: 24px; display: grid; gap: 10px; }
+  .home .links { display: flex; justify-content: center; margin-top: 6px; }
+  .home footer { margin-top: auto; text-align: center; font-size: 12px; color: var(--muted); }
+  .home footer a { color: inherit; }
+
+  /* Result */
+  .back { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; margin-left: -4px; text-decoration: none; }
+  .title { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin: 8px 0 2px; }
+  .hero { margin-top: 20px; padding: 20px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; }
+  .hero .kcal { margin-top: 8px; }
+  .hero .kcal .big { font-size: 56px; }
+  .hero .macros { padding-top: 16px; border-top: 1px solid var(--line); }
+  .hero-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; }
+  h2.sub { font-size: 17px; font-weight: 600; margin: 28px 0 10px; letter-spacing: -0.01em; }
+  .notice { background: var(--flag-soft); color: var(--flag); border-radius: var(--r-card); padding: 12px 14px 4px; border-left: 3px solid var(--flag); }
+  .notice p { margin: 0; font-size: 13px; }
+  .notice strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .notice .linkbtn { color: var(--flag); text-decoration: underline; text-underline-offset: 3px; }
+  .ex { margin-top: 10px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .ex h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .ex p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .disc { margin-top: 12px; }
+  .disc > .row { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 16px; font-weight: 600; }
+  .disc > .row small { display: block; font-weight: 400; }
+  .vals { margin: 0; padding: 0 16px 6px; border-top: 1px solid var(--line); }
+  .vals > div { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .vals > div:last-child { border-bottom: 0; }
+  .vals dt { font-size: 13px; }
+  .vals dd { margin: 0; text-align: right; font-weight: 600; font-size: 15px; }
+  .vals dd small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 2px; }
+  .vals .src { grid-column: 1 / -1; }
+  .vals + .more { display: flex; min-height: 44px; align-items: center; padding: 0 16px; color: var(--link); font-weight: 500; border-top: 1px solid var(--line); }
+  .written > .row { font-weight: 600; }
+  .written .src { color: var(--written-ink); }
+  .save { margin-top: 24px; }
+
+  /* ---------- Direction A: Lab report ---------- */
+  .dir-a .screen {
+    --bg: #f7f7f5; --surface: #ffffff; --ink: #15171a; --muted: #5a5f66; --line: #e3e3e1; --card-line: #d9dadd;
+    --accent: #15171a; --on-accent: #f7f7f5; --link: #15171a; --soft: #ececea; --soft-ink: #15171a;
+    --flag: #8a4b00; --flag-soft: #fdf1dc; --written-ink: #5a5f66;
+    --r-control: 6px; --r-card: 8px; --r-tag: 3px; --shadow: none;
+    --font-sans: "IBM Plex Sans", sans-serif; --font-mono: "IBM Plex Mono", monospace;
+  }
+  .dir-a .wordmark .in { border: 1.5px solid currentColor; padding: 0 3px; margin-right: 2px; border-radius: 2px; }
+  .dir-a .home .sample { background-color: var(--surface); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 16px 16px; background-position: -1px -1px; }
+  .dir-a .home .sample > * { position: relative; }
+  .dir-a .src.computed::before { content: "="; font-weight: 500; }
+  .dir-a .notice { border-radius: 4px; }
+  .dir-a .written { border-style: dashed; }
+
+  /* ---------- Direction B: Cobalt ---------- */
+  .dir-b .screen {
+    --bg: #f2f4f7; --surface: #ffffff; --ink: #0f1729; --muted: #566074; --line: #e8ebf0; --card-line: transparent;
+    --accent: #2741d0; --on-accent: #ffffff; --link: #2741d0; --soft: #e9edfc; --soft-ink: #2741d0;
+    --flag: #8f4a00; --flag-soft: #fff3df; --written-ink: #566074;
+    --r-control: 999px; --r-card: 20px; --r-tag: 999px;
+    --shadow: 0 1px 2px rgb(15 23 41 / .04), 0 8px 24px rgb(15 23 41 / .06);
+    --font-sans: "Geist", sans-serif; --font-mono: "Geist Mono", monospace;
+  }
+  .dir-b .wordmark .in { color: var(--accent); }
+  .dir-b .home .sample { background: linear-gradient(180deg, #ffffff 0%, #f7f8ff 100%); }
+  .dir-b .src.computed::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .dir-b .hero .kcal .big { color: var(--accent); }
+  .dir-b .notice { border-left: 0; border-radius: 16px; }
+  .dir-b .written { background: #f7f8fb; box-shadow: none; border: 1px solid var(--line); }
+
+  /* ---------- Direction D: B's structure in the existing brand teal ---------- */
+  .dir-d .screen {
+    --bg: #f1f4f3; --ink: #0f1a17; --muted: #545e5b; --line: #e4e9e7;
+    --accent: #117d69; --link: #0b6a59; --soft: #e3f2ee; --soft-ink: #0b6a59; --written-ink: #545e5b;
+    --shadow: 0 1px 2px rgb(15 26 23 / .04), 0 8px 24px rgb(15 26 23 / .06);
+  }
+  .dir-d .wordmark .in { color: var(--link); }
+  .dir-d .home .sample { background: linear-gradient(180deg, #ffffff 0%, #f5faf8 100%); }
+  .dir-d .hero .kcal .big { color: var(--link); }
+  .dir-d .written { background: #f6f8f7; }
+
+  /* ---------- Direction C: Plum ---------- */
+  .dir-c .screen {
+    --bg: #f5f3f6; --surface: #ffffff; --ink: #1d1720; --muted: #625a67; --line: #ebe6ed; --card-line: #e6e1e8;
+    --accent: #5d2a73; --on-accent: #ffffff; --link: #5d2a73; --soft: #f1e8f5; --soft-ink: #5d2a73;
+    --flag: #8f4a00; --flag-soft: #fff3df; --written-ink: #5d2a73;
+    --r-control: 14px; --r-card: 24px; --r-tag: 6px; --shadow: none;
+    --font-sans: "Schibsted Grotesk", sans-serif; --font-mono: "JetBrains Mono", monospace;
+  }
+  .dir-c .wordmark { font-weight: 700; }
+  .dir-c .num { font-variant-numeric: lining-nums; } /* Schibsted's tabular comma is full width */
+  .dir-c .wordmark .in { font-weight: 400; }
+  .dir-c .hero, .dir-c .home .sample { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .dir-c .hero .muted, .dir-c .hero .kcal .unit, .dir-c .hero .macros dt, .dir-c .hero .macros dd small,
+  .dir-c .home .sample .kcal .unit, .dir-c .home .sample .macros dt, .dir-c .home .sample .macros dd small,
+  .dir-c .hero .src, .dir-c .home .sample .src { color: #e6dcea; }
+  .dir-c .hero .macros { border-color: rgb(255 255 255 / .2); }
+  .dir-c .hero .linkbtn { color: #ffffff; }
+  .dir-c .hero .tag, .dir-c .home .sample .tag { background: rgb(255 255 255 / .14); color: #ffffff; }
+  .dir-c .written { background: var(--soft); border-color: transparent; }
+  .dir-c .written .row small { font-style: italic; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>InForm visual directions</h1>
+  <p>Home and Result at 375px, same content and markup in all three. Numbers are the sample read from the trial walk-through. The dashed red line is the bottom of an 812px phone screen.</p>
+
+  <section class="dir dir-a">
+    <header><h2>A. Lab report</h2><p>IBM Plex Sans and Plex Mono. Ink only, no brand hue: color always means status. Hairlines instead of shadows, small radii, a measurement grid behind the Home sample. Closest to the printout itself.</p></header>
+    <div class="phones" data-slot></div>
+  </section>
+
+  <section class="dir dir-b">
+    <header><h2>B. Cobalt</h2><p>Geist and Geist Mono. Cool grey canvas, white cards with soft tinted shadows, pill buttons, one cobalt accent on the action and the calorie number. The cleanest and smoothest of the three.</p></header>
+    <div class="phones" data-slot></div>
+  </section>
+
+  <section class="dir dir-b dir-d">
+    <header><h2>D. Teal (B's structure in the brand teal)</h2><p>Same as B, with the existing brand teal on the action and the calorie number, and a canvas tinted slightly toward green.</p></header>
+    <div class="phones" data-slot></div>
+  </section>
+
+  <section class="dir dir-c">
+    <header><h2>C. Plum</h2><p>Schibsted Grotesk and JetBrains Mono. A deep plum hero block carries the computed result, everything else is flat and quiet. Warmest and most distinctive.</p></header>
+    <div class="phones" data-slot></div>
+  </section>
+</div>
+
+<template id="screens">
+  <div class="phone">
+    <div class="screen home">
+      <div class="wordmark"><span class="in">In</span>Form</div>
+      <h1 class="display">Your InBody sheet, turned into a plan.</h1>
+      <p class="lede">Photograph the printout and check what we read. The plan is computed from it.</p>
+      <figure class="card sample" aria-label="Sample result">
+        <div class="sample-head"><span class="tag">Sample</span><span class="src computed">computed from a sample sheet</span></div>
+        <div class="kcal"><span class="big num">1,591</span><span class="unit">kcal a day</span></div>
+        <dl class="macros">
+          <div><dt>Protein</dt><dd class="num">94<small>g</small></dd></div>
+          <div><dt>Carbs</dt><dd class="num">205<small>g</small></dd></div>
+          <div><dt>Fats</dt><dd class="num">44<small>g</small></dd></div>
+          <div><dt>Fiber</dt><dd class="num">22<small>g</small></dd></div>
+        </dl>
+      </figure>
+      <div class="actions">
+        <a class="btn primary" href="#">Scan a sheet <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        <a class="btn secondary" href="#">Sign in</a>
+      </div>
+      <div class="links"><button class="linkbtn"><i class="ph ph-info" aria-hidden="true"></i>What's an InBody sheet?</button></div>
+      <footer>For educational use only. <a href="#">Privacy and disclaimer</a></footer>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="screen result">
+      <a class="back" href="#"><i class="ph ph-arrow-left" aria-hidden="true"></i>Back</a>
+      <h1 class="title">Your plan</h1>
+      <p class="muted" style="margin:0">Guest, fat loss, very active</p>
+
+      <section class="card hero" aria-label="Daily calorie target">
+        <div class="hero-top"><span class="muted" style="font-size:13px">Daily calorie target</span><span class="src computed">computed</span></div>
+        <div class="kcal"><span class="big num">1,591</span><span class="unit">kcal a day</span></div>
+        <dl class="macros">
+          <div><dt>Protein</dt><dd class="num">94<small>g</small></dd></div>
+          <div><dt>Carbs</dt><dd class="num">205<small>g</small></dd></div>
+          <div><dt>Fats</dt><dd class="num">44<small>g</small></dd></div>
+          <div><dt>Fiber</dt><dd class="num">22<small>g</small></dd></div>
+        </dl>
+        <div class="hero-foot"><span class="muted num">BMR 1,212, TDEE 2,091 kcal</span><button class="linkbtn"><i class="ph ph-info" aria-hidden="true"></i>How?</button></div>
+      </section>
+
+      <h2 class="sub">Your workout</h2>
+      <div class="notice" role="note">
+        <strong>Not checked: arm and leg balance</strong>
+        <p>Those numbers weren't confirmed, so we skipped balance advice.</p>
+        <button class="linkbtn">Check them</button>
+      </div>
+      <article class="card ex">
+        <div><h3>Rowing sprint intervals</h3><p>Cardiovascular system, rowing machine</p></div>
+        <span class="tag">Cardio HIIT</span>
+      </article>
+
+      <section class="card disc" aria-label="Your sheet and numbers">
+        <div class="row"><span>Your sheet and numbers<small class="src">11 values, 1 typed by you</small></span><i class="ph ph-caret-up" aria-hidden="true"></i></div>
+        <dl class="vals">
+          <div><dt>Weight</dt><dd class="num">84.8<small>kg</small></dd><span class="src">from your sheet, checked by you</span></div>
+          <div><dt>Lean body mass</dt><dd class="num">61.3<small>kg</small></dd><span class="src typed">typed by you</span></div>
+          <div><dt>Percent body fat</dt><dd class="num">26.3<small>%</small></dd><span class="src">from your sheet, checked by you</span></div>
+        </dl>
+        <a class="more" href="#">Show all 11 values</a>
+      </section>
+
+      <section class="card disc written" aria-label="Read your full plan">
+        <div class="row"><span>Read your full plan<small class="src">written by AI around your numbers</small></span><i class="ph ph-caret-down" aria-hidden="true"></i></div>
+      </section>
+
+      <a class="btn primary save" href="#"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save</a>
+    </div>
+  </div>
+</template>
+
+<script>
+  const tpl = document.getElementById("screens");
+  document.querySelectorAll("[data-slot]").forEach((slot) => slot.append(tpl.content.cloneNode(true)));
+  // #a, #b or #c shows one direction only, for screenshots.
+  const only = location.hash.slice(1);
+  if (only) document.querySelectorAll(".dir").forEach((d) => { if ([...d.classList].at(-1) !== "dir-" + only) d.remove(); });
+</script>
+</body>
+</html>
