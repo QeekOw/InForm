@@ -4,10 +4,9 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
-import { btn, PhotoBackdrop } from "@/components/ui";
+import { btn, PhotoBackdrop, Wordmark } from "@/components/ui";
 import { useAuth } from "@/lib/AuthProvider";
 
-const imgLogo = "/brand/inform-logo-on-dark.png";
 
 const KEY_READINGS = [
   {
@@ -38,8 +37,7 @@ export default function Home() {
         />
 
         <div className="relative mt-16 flex justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="InForm" src={imgLogo} className="h-12 w-auto" />
+          <Wordmark />
         </div>
 
         <div className="relative mt-auto pt-16 text-on-canvas">
@@ -65,7 +63,7 @@ export default function Home() {
                   Scan a sheet
                   <Icon name="arrowRight" size={20} />
                 </Link>
-                <Link href="/sign-in" className={btn.light}>
+                <Link href="/sign-in" className={btn.secondary}>
                   Sign in
                 </Link>
               </>

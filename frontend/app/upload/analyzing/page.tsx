@@ -171,7 +171,7 @@ function AnalyzingContent() {
   const percent = Math.min(100, Math.max(0, Math.round(progress * 100)));
 
   return (
-    <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+    <PhoneFrame bg="bg-canvas">
       <div className="px-7 pb-12 pt-12 text-on-canvas">
         {/* Also the way out of a read taking longer than someone wants to wait;
             the job keeps running server-side either way. */}
@@ -183,7 +183,7 @@ function AnalyzingContent() {
         />
 
         <div className="mx-auto mt-6 aspect-[5/7] w-full max-w-64 rounded-card bg-surface p-2 shadow-card">
-          <div className="relative size-full overflow-hidden rounded-control bg-canvas-deep">
+          <div className="relative size-full overflow-hidden rounded-control bg-surface-muted">
             <ReportPhoto />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="" className="absolute inset-x-0 w-full animate-scan" src={imgScanLine} />
@@ -193,12 +193,12 @@ function AnalyzingContent() {
         {/* Honest progress: a real percentage, not an endless spinner */}
         <div className="mt-6" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Reading progress">
           <div className="flex items-baseline justify-between gap-3 text-xs">
-            <span className="font-bold text-brand-bright">{message}</span>
+            <span className="font-bold text-brand-strong">{message}</span>
             <span className="font-mono font-bold">{percent}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-on-canvas/15">
             <div
-              className="h-full rounded-full bg-brand-bright transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-brand-strong transition-all duration-300 ease-out"
               style={{ width: `${percent}%` }}
             />
           </div>

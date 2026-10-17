@@ -8,7 +8,7 @@ import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
 import ScreenHeader from "@/components/ScreenHeader";
 import ValueRow, { type ValueStatus } from "@/components/ValueRow";
-import { btn, Modal, Tag } from "@/components/ui";
+import { btn, Modal } from "@/components/ui";
 import { API_URL } from "@/lib/config";
 import {
   confirmBlocker,
@@ -99,7 +99,7 @@ function ValueInput({
   const [typed, setTyped] = useState<string | null>(null);
   return (
     <span
-      className={`flex h-tap w-24 items-center gap-1 rounded-control border bg-field px-2 text-ink focus-within:ring-2 focus-within:ring-brand-bright ${
+      className={`flex h-tap w-24 items-center gap-1 rounded-control border bg-field px-2 text-ink focus-within:ring-2 focus-within:ring-brand-strong ${
         invalid ? "border-danger" : "border-line"
       }`}
     >
@@ -134,7 +134,7 @@ function SheetPhoto({ src, onView }: { src: string; onView: () => void }) {
       type="button"
       onClick={onView}
       aria-label="View the full sheet photo"
-      className="relative mt-5 block h-32 w-full overflow-hidden rounded-card bg-canvas-deep shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+      className="relative mt-5 block h-32 w-full overflow-hidden rounded-card bg-surface shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -145,7 +145,7 @@ function SheetPhoto({ src, onView }: { src: string; onView: () => void }) {
           e.currentTarget.style.visibility = "hidden";
         }}
       />
-      <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-canvas shadow-card">
+      <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand shadow-card">
         <Icon name="eye" size={16} />
         View sheet
       </span>
@@ -259,7 +259,7 @@ export default function Preview() {
     const ownPhoto = !isEngineUnavailable && !sampleId;
 
     return (
-      <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+      <PhoneFrame bg="bg-canvas">
         <div className="px-7 pb-12 pt-12 text-on-canvas">
           <ScreenHeader title={title} backHref="/upload" />
           <p role="alert" className="mt-2 text-sm text-on-canvas-muted">
@@ -282,11 +282,11 @@ export default function Preview() {
           <div className="mt-6 space-y-3">
             {ownPhoto && (
               <div className="flex gap-3">
-                <Link href="/upload/capture" className={btn.light}>
+                <Link href="/upload/capture" className={btn.secondary}>
                   <Icon name="camera" size={16} />
                   Retake
                 </Link>
-                <Link href="/upload" className={btn.light}>
+                <Link href="/upload" className={btn.secondary}>
                   <Icon name="image" size={16} />
                   Open files
                 </Link>
@@ -305,7 +305,7 @@ export default function Preview() {
 
   if (!draft || !original) {
     return (
-      <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+      <PhoneFrame bg="bg-canvas">
         <div className="px-7 pb-12 pt-12 text-on-canvas">
           <ScreenHeader title="No reading to show" backHref="/upload" />
           <Link href="/upload" className={`${btn.primary} mt-6`}>
@@ -431,7 +431,7 @@ export default function Preview() {
                 setFocusKey(f.normKey);
               }}
               aria-label={`Edit ${f.label}`}
-              className="-my-1.5 -mr-2 flex min-h-tap items-center gap-1.5 rounded-control px-2 hover:bg-on-canvas/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+              className="-my-1.5 -mr-2 flex min-h-tap items-center gap-1.5 rounded-control px-2 hover:bg-on-canvas/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
             >
               <span>
                 {value !== null && f.format ? f.format(value) : value}
@@ -446,7 +446,7 @@ export default function Preview() {
   };
 
   return (
-    <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+    <PhoneFrame bg="bg-canvas">
       <div className="px-7 pb-12 pt-12 text-on-canvas">
         <ScreenHeader
           title="Check your numbers"
@@ -468,21 +468,6 @@ export default function Preview() {
             <dl className="mt-2">{section.fields.map(renderRow)}</dl>
           </section>
         ))}
-
-        {(correctedFields.size > 0 || checkedFields.length > 0) && (
-          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-on-canvas-muted">
-            {correctedFields.size > 0 && (
-              <span className="flex items-center gap-1.5">
-                <Tag>Edited</Tag> by you
-              </span>
-            )}
-            {checkedFields.length > 0 && (
-              <span className="flex items-center gap-1.5">
-                <Tag tone="sky">Checked</Tag> by you
-              </span>
-            )}
-          </p>
-        )}
 
         <div className="mt-2 flex justify-center text-on-canvas-muted">
           <InfoSheet title="Checking your numbers" label="What the marks mean">

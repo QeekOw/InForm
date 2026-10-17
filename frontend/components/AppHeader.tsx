@@ -1,23 +1,25 @@
 import Link from "next/link";
 import Icon from "./Icon";
+import { Wordmark } from "./ui";
 
 /**
- * Top bar on signed-in screens (Dashboard). Logo on the left; History and
+ * Top bar on signed-in screens (Dashboard). Wordmark on the left; History and
  * Profile on the right.
  */
 export default function AppHeader() {
+  const iconLink =
+    "grid size-tap place-items-center rounded-full text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   return (
-    <header className="relative flex h-[120px] items-start justify-between bg-gradient-to-b from-black/60 to-transparent px-[30px] pt-[59px]">
-      <Link href="/" aria-label="InForm home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="InForm" src="/brand/inform-logo-on-dark.png" className="h-[37px] w-auto" />
+    <header className="flex items-center justify-between px-[30px] pb-4 pt-12">
+      <Link href="/" aria-label="InForm home" className="-ml-1 flex min-h-tap items-center rounded-full px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+        <Wordmark />
       </Link>
-      <nav aria-label="Account" className="flex items-center -mr-1.5 -mt-1.5 gap-[15px] text-on-canvas">
-        <Link href="/history" aria-label="Scan history" className="grid size-tap place-items-center rounded-full hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright">
-          <Icon name="history" size={32} />
+      <nav aria-label="Account" className="-mr-2.5 flex items-center gap-1">
+        <Link href="/history" aria-label="Scan history" className={iconLink}>
+          <Icon name="history" size={28} />
         </Link>
-        <Link href="/account" aria-label="Your profile" className="grid size-tap place-items-center rounded-full hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright">
-          <Icon name="accountCircle" size={32} />
+        <Link href="/account" aria-label="Your profile" className={iconLink}>
+          <Icon name="accountCircle" size={28} />
         </Link>
       </nav>
     </header>

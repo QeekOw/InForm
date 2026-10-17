@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-canvas);
+  --foreground: var(--color-on-canvas);
 }
 
 @theme inline {
@@ -15,61 +15,66 @@
    Each becomes a Tailwind utility, e.g. --color-brand -> bg-brand / text-brand. */
 /* static: also emit every token as a CSS variable, for the plain CSS below. */
 @theme static {
-  /* Brand teal */
+  /* Brand teal. White on brand is 5.05:1, so don't lighten it. */
   --color-brand: #117d69;
-  --color-brand-strong: #0b5e4f; /* hover, and teal text on light surfaces */
-  --color-brand-soft: #e8f3f0; /* tinted fills on light surfaces */
-  --color-brand-bright: #7ee0cf; /* teal text on dark screens (brand on canvas is only 2.1:1) */
+  --color-brand-strong: #0b6a59; /* teal text, links, hover on brand; 5.89:1 on canvas */
+  --color-brand-soft: #e3f2ee; /* tinted fills and teal tags */
+  --color-on-brand: #ffffff; /* text on brand and danger fills */
 
-  /* Dark screens */
-  --color-canvas: #3e3e3e;
-  --color-canvas-deep: #222222;
-  --color-on-canvas: #fcfcfc;
-  --color-on-canvas-muted: rgb(252 252 252 / 0.72);
+  /* Screen background (light) */
+  --color-canvas: #f1f4f3;
+  --color-on-canvas: #0f1a17;
+  --color-on-canvas-muted: #545e5b;
 
-  /* Light cards and fields */
-  --color-surface: #fcfcfc;
-  --color-surface-muted: #f3f3f3;
-  --color-field: #f1f3f2;
-  --color-line: #dfe3e1;
-  --color-ink: #171717;
-  --color-ink-muted: #555d59;
+  /* Cards and fields */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8f7;
+  --color-field: #f6f8f7;
+  --color-line: #e4e9e7; /* dividers inside cards */
+  --color-line-strong: #7d8884; /* input and option-card borders, 3:1 on surface and field */
+  --color-ink: #0f1a17;
+  --color-ink-muted: #545e5b;
 
   /* Status */
-  --color-flag: #b45309;
-  --color-flag-soft: #fef3c7;
+  --color-flag: #8f4a00;
+  --color-flag-soft: #fff3df;
   --color-danger: #b42318;
   --color-danger-soft: #fee4e2;
   --color-info: #075985;
   --color-info-soft: #e0f2fe;
 
   /* Type: 11px is the floor, for small labels only; body text starts at text-sm. */
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --text-2xs: 11px;
   --text-2xs--line-height: 1.35;
   --text-xs: 12px;
   --text-xs--line-height: 1.45;
 
   /* Headings, largest first. Each sets size, line height, tracking and weight. */
+  --text-hero: 56px; /* the calorie target only */
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 600;
   --text-display: 32px; /* hero line on Home, Profile, Sign-up */
-  --text-display--line-height: 1.18;
-  --text-display--letter-spacing: 0.02em;
-  --text-display--font-weight: 700;
-  --text-title: 24px; /* the one screen title (h1) */
+  --text-display--line-height: 1.12;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
+  --text-title: 26px; /* the one screen title (h1) */
   --text-title--line-height: 1.2;
-  --text-title--letter-spacing: 0.02em;
-  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
   --text-heading: 20px; /* dialog and sheet titles */
   --text-heading--line-height: 1.25;
-  --text-heading--font-weight: 700;
-  --text-subheading: 16px; /* section heading inside a screen (h2) */
+  --text-heading--font-weight: 600;
+  --text-subheading: 17px; /* section heading inside a screen (h2) */
   --text-subheading--line-height: 1.3;
-  --text-subheading--font-weight: 700;
+  --text-subheading--letter-spacing: -0.01em;
+  --text-subheading--font-weight: 600;
 
-  /* Shape */
-  --radius-control: 10px;
-  --radius-card: 16px;
-  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.18);
-  --shadow-button: 0 2px 5px rgb(17 125 105 / 0.2);
+  /* Shape. Buttons and tags use rounded-full. */
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --shadow-card: 0 1px 2px rgb(15 26 23 / 0.04), 0 8px 24px rgb(15 26 23 / 0.06);
 
   /* 44px: the minimum height of anything tappable */
   --spacing-tap: 44px;
@@ -110,7 +115,7 @@ body {
   padding: clamp(16px, 3dvh, 24px);
   border-radius: 20px;
   background: var(--color-surface);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 .sign-in-card label {
@@ -192,7 +197,7 @@ body {
 .sign-in-submit {
   margin-top: clamp(4px, 1dvh, 8px) !important;
   background: var(--color-brand);
-  box-shadow: var(--shadow-button);
+  
 }
 
 .sign-in-submit:hover:not(:disabled) {
@@ -240,7 +245,6 @@ body {
   margin-top: auto;
   padding-top: clamp(14px, 2dvh, 20px);
   font-size: clamp(13px, 2.3dvh, 15px);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 .sign-in-footer a {

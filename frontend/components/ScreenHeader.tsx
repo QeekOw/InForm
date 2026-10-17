@@ -2,8 +2,7 @@ import BackButton from "./BackButton";
 
 /**
  * Back control, the screen's one title, and at most one short sentence under
- * it (docs/redesign-trial.md: one message per screen). Text colour comes from
- * the screen, so it works on dark and light backgrounds alike.
+ * it (docs/redesign-trial.md: one message per screen).
  */
 export default function ScreenHeader({
   title,
@@ -24,11 +23,11 @@ export default function ScreenHeader({
   className?: string;
 }) {
   return (
-    <header className={`flex flex-col items-start gap-4 ${className}`}>
+    <header className={`flex flex-col items-start gap-3 ${className}`}>
       <BackButton href={backHref} fallbackHref={backFallbackHref} label={backLabel} onClick={onBack} />
       <div>
-        <h1 className="text-title">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm opacity-80">{subtitle}</p>}
+        <h1 className="text-title text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-ink-muted">{subtitle}</p>}
       </div>
     </header>
   );

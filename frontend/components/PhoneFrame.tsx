@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "./ui";
 
 /**
  * Shared iPhone frame that wraps every screen.
@@ -24,7 +25,7 @@ export default function PhoneFrame({
   return (
     <div className="flex h-full min-h-0 w-full flex-1 items-center justify-center bg-black">
       <div
-        className="relative h-full max-h-[874px] w-[min(430px,49.2dvh)] overflow-hidden rounded-[48px] border-[8px] border-canvas-deep bg-black p-[4px] shadow-2xl shadow-black/65 max-[430px]:max-h-none max-[430px]:w-full max-[430px]:rounded-none max-[430px]:border-0 max-[430px]:p-0 max-[430px]:shadow-none"
+        className="relative h-full max-h-[874px] w-[min(430px,49.2dvh)] overflow-hidden rounded-[48px] border-[8px] border-ink bg-black p-[4px] shadow-2xl shadow-black/65 max-[430px]:max-h-none max-[430px]:w-full max-[430px]:rounded-none max-[430px]:border-0 max-[430px]:p-0 max-[430px]:shadow-none"
       >
         <div
           className={`phone-screen relative h-full w-full overflow-x-hidden ${
@@ -39,12 +40,7 @@ export default function PhoneFrame({
                 className="inline-flex items-center transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:ring-offset-transparent rounded"
                 aria-label="InForm Home"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/inform-logo-on-dark.png"
-                  alt="InForm"
-                  className="h-[22px] w-auto"
-                />
+                <Wordmark />
               </Link>
             </header>
           )}

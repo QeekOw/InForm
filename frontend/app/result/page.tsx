@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import InfoSheet from "@/components/InfoSheet";
-import { NarrativeProvenance, NarrativeText } from "@/components/Narrative";
+import { Narrative } from "@/components/Narrative";
 import PhoneFrame from "@/components/PhoneFrame";
 import ScreenHeader from "@/components/ScreenHeader";
 import { btn, Card, ConfirmDialog, Modal, PhotoBackdrop, Tag } from "@/components/ui";
@@ -459,7 +459,7 @@ function ResultContent() {
             exercisePlan.unconfirmed_imbalance_pairs.length === 0 ? (
               <div className="mt-1 flex items-center justify-between gap-2 text-xs text-on-canvas-muted">
                 <p className="flex items-center gap-1.5">
-                  <Icon name="check" size={16} className="text-brand-bright" />
+                  <Icon name="check" size={16} className="text-brand-strong" />
                   Your left and right sides are balanced.
                 </p>
                 <InfoSheet title="Left / right balance" className="-mr-2 px-2">
@@ -526,11 +526,11 @@ function ResultContent() {
                 type="button"
                 onClick={() => setDialog("sheet")}
                 aria-label="View the full sheet"
-                className="relative block h-32 w-full overflow-hidden rounded-control bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+                className="relative block h-32 w-full overflow-hidden rounded-control bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img alt="" src={sheetImage} className="size-full object-cover object-top" />
-                <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-canvas shadow-card">
+                <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand shadow-card">
                   <Icon name="eye" size={16} />
                   View sheet
                 </span>
@@ -557,7 +557,7 @@ function ResultContent() {
                 );
               })}
             </dl>
-            <Link href="/preview" className={`${btn.light} mt-3`}>
+            <Link href="/preview" className={`${btn.secondary} mt-3`}>
               <Icon name="pencil" size={16} />
               Edit numbers
             </Link>
@@ -567,13 +567,9 @@ function ResultContent() {
         {/* 4. The written plan, collapsed, with where it came from. */}
         {state.status === "ready" && profile && (
           <>
-            <Disclosure title="Read your full plan" className="mt-3">
-              <NarrativeProvenance source={state.plan.narrative_source} />
-              <div className="mt-3 space-y-2 text-sm leading-relaxed">
-                <NarrativeText text={state.plan.narrative_text} />
-              </div>
-              <p className="mt-4 text-2xs text-on-canvas-muted">General fitness information, not medical advice.</p>
-            </Disclosure>
+            <Narrative source={state.plan.narrative_source} text={state.plan.narrative_text} className="mt-3">
+              <p className="mt-4 text-2xs text-ink-muted">General fitness information, not medical advice.</p>
+            </Narrative>
 
             <div className="mt-8 space-y-3">
               <button
@@ -591,11 +587,11 @@ function ResultContent() {
                 </p>
               )}
               <div className="flex gap-3">
-                <button type="button" onClick={() => setDialog("summary")} className={btn.light}>
+                <button type="button" onClick={() => setDialog("summary")} className={btn.secondary}>
                   <Icon name="copy" size={16} />
                   Summary
                 </button>
-                <button type="button" onClick={() => setDialog("discard")} className={btn.light}>
+                <button type="button" onClick={() => setDialog("discard")} className={btn.secondary}>
                   <Icon name="trash" size={16} />
                   Discard
                 </button>
@@ -757,8 +753,8 @@ function Disclosure({
   children: React.ReactNode;
 }) {
   return (
-    <details className={`group rounded-card bg-canvas-deep shadow-card ${className}`}>
-      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 rounded-card px-4 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright [&::-webkit-details-marker]:hidden">
+    <details className={`group rounded-card bg-surface shadow-card ${className}`}>
+      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 rounded-card px-4 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong [&::-webkit-details-marker]:hidden">
         {title}
         <Icon name="caretDown" size={20} className="shrink-0 transition-transform group-open:rotate-180" />
       </summary>

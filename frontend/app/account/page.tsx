@@ -45,9 +45,9 @@ function formatDob(iso: string | null): string {
 /** Screen header shared by the view and edit modes. */
 function Header({ title, back }: { title: string; back: React.ReactNode }) {
   return (
-    <header className="flex h-[120px] items-start justify-between bg-gradient-to-b from-black/60 to-transparent px-[30px] pt-[48px]">
+    <header className="flex h-[120px] items-start justify-between px-[30px] pt-[48px]">
       {back}
-      <h1 className="text-[24px] font-bold tracking-[0.02em] text-[#fcfcfc]">{title}</h1>
+      <h1 className="text-[24px] font-bold tracking-[0.02em] text-on-canvas">{title}</h1>
     </header>
   );
 }
@@ -188,8 +188,8 @@ export default function AccountSettings() {
 
   if (!account) {
     return (
-      <PhoneFrame bg="bg-[#3e3e3e]">
-        <p role="status" className="pt-[200px] text-center text-[12px] text-white/60">
+      <PhoneFrame bg="bg-canvas">
+        <p role="status" className="pt-[200px] text-center text-[12px] text-on-canvas-muted">
           Loading your profile…
         </p>
       </PhoneFrame>
@@ -197,13 +197,13 @@ export default function AccountSettings() {
   }
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       {mode === "view" || !draft ? (
         <>
           <Header title="Profile" back={<BackButton href="/dashboard" label="Back to dashboard" />} />
           <div className="flex min-h-[754px] flex-col px-[30px] pb-[24px] pt-[31px]">
             {savedNote && (
-              <p role="status" className="mb-[12px] rounded-[8px] bg-[#117d69]/30 p-[10px] text-center text-[11px] font-bold text-[#d6f5ef]">
+              <p role="status" className="mb-[12px] rounded-[8px] bg-brand-soft p-[10px] text-center text-[11px] font-bold text-brand-strong">
                 Your profile has been updated.
               </p>
             )}
@@ -238,8 +238,8 @@ export default function AccountSettings() {
             </section>
 
             <div className="mt-auto space-y-[15px] pt-[40px]">
-              <button type="button" onClick={() => setDialog("signOut")} className={`${btn.light} text-black`}>
-                <Icon name="logout" size={20} className="text-[#117d69]" />
+              <button type="button" onClick={() => setDialog("signOut")} className={btn.secondary}>
+                <Icon name="logout" size={20} className="text-brand-strong" />
                 Sign Out
               </button>
               <button
@@ -248,7 +248,7 @@ export default function AccountSettings() {
                   setDialogError(null);
                   setDialog("delete");
                 }}
-                className={`${btn.light} text-rose-700`}
+                className={`${btn.secondary} text-danger`}
               >
                 <Icon name="trash" size={16} />
                 Delete Account
@@ -265,7 +265,7 @@ export default function AccountSettings() {
                 type="button"
                 onClick={leaveEdit}
                 aria-label="Back to profile"
-                className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#117d69]"
+                className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <Icon name="arrowLeft" size={16} />
                 <span aria-hidden="true">Back</span>

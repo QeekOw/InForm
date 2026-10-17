@@ -149,7 +149,7 @@ function SignUpContent() {
   const isSavingScan = redirectParam?.includes("/result") ?? false;
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       <PhotoBackdrop
         src="/bg/signup.jpg"
         className="sticky top-0 -mb-[100dvh] h-[100dvh]"
@@ -166,11 +166,11 @@ function SignUpContent() {
           />
         )}
 
-        <h1 className="mt-[72px] text-center text-[40px] font-bold tracking-[0.02em] text-[#fcfcfc]">
+        <h1 className="mt-[72px] text-center text-[40px] font-bold tracking-[0.02em] text-on-canvas">
           {step === "account" ? "Sign Up" : "About You"}
         </h1>
         {isSavingScan && step === "account" && (
-          <p className="mt-1 text-center text-[12px] font-medium text-[#7ee0cf]">
+          <p className="mt-1 text-center text-[12px] font-medium text-brand-strong">
             Create an account to save your scan and track your progress
           </p>
         )}
@@ -292,7 +292,7 @@ function SignUpContent() {
           {notice && (
             <p
               role="status"
-              className="mt-3 rounded-[8px] bg-[#117d69]/10 px-3 py-2 text-center text-[11px] text-[#0b5c4d]"
+              className="mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-center text-[11px] text-brand-strong"
             >
               {notice}
             </p>
@@ -300,7 +300,7 @@ function SignUpContent() {
         </Card>
 
         {step === "account" && (
-          <p className="mt-[26px] text-center text-[14px] font-bold tracking-[0.02em] text-[#fcfcfc]">
+          <p className="mt-[26px] text-center text-[14px] font-bold tracking-[0.02em] text-on-canvas">
             Already have an account?{" "}
             <Link href={signInHref} className="underline">
               Log In
@@ -316,8 +316,8 @@ export default function SignUp() {
   return (
     <Suspense
       fallback={
-        <PhoneFrame bg="bg-[#3e3e3e]">
-          <div className="flex h-full items-center justify-center text-[14px] text-white">
+        <PhoneFrame bg="bg-canvas">
+          <div className="flex h-full items-center justify-center text-[14px] text-on-canvas">
             Loading…
           </div>
         </PhoneFrame>

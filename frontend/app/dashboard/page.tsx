@@ -104,10 +104,10 @@ export default function Dashboard() {
   ];
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       <AppHeader />
 
-      <div className="px-[30px] pb-[24px] text-[#fcfcfc]">
+      <div className="px-[30px] pb-[24px] text-on-canvas">
         <h1 className="mt-[31px] flex flex-wrap items-baseline gap-x-[14px]">
           <span className="text-[40px] font-bold leading-none tracking-[0.02em]">Hello!</span>
           <span className="truncate text-[25px] font-medium">{displayName}</span>
@@ -123,7 +123,7 @@ export default function Dashboard() {
             ))}
           </dl>
           <p className="mt-[6px] flex items-baseline justify-end gap-[6px] text-[8px] text-black/70">
-            Total Scans <span className="text-[14px] font-bold text-[#117d69]">{scanCount ?? "…"}</span>
+            Total Scans <span className="text-[14px] font-bold text-brand-strong">{scanCount ?? "…"}</span>
           </p>
           <Link href="/upload" className={`${btn.primary} mt-[8px]`}>
             <Icon name="fileAdd" size={16} />
@@ -132,7 +132,7 @@ export default function Dashboard() {
         </section>
 
         {(authLoading || state.status === "loading") && (
-          <p role="status" className="mt-[32px] text-center text-[12px] text-white/60">
+          <p role="status" className="mt-[32px] text-center text-[12px] text-on-canvas-muted">
             Loading your scans…
           </p>
         )}
@@ -168,7 +168,7 @@ export default function Dashboard() {
               {state.scans.length === 1 ? "Where you are now" : "How you’ve moved"}
             </h2>
             {state.scans.length === 1 && (
-              <p className="mt-1 text-[10px] text-white/60">
+              <p className="mt-1 text-[10px] text-on-canvas-muted">
                 One scan is a starting point, not a trend. Scan again to see movement.
               </p>
             )}
@@ -178,18 +178,18 @@ export default function Dashboard() {
               ))}
             </div>
             {anyCorrected && (
-              <p className="mt-3 text-[10px] leading-relaxed text-white/60">
+              <p className="mt-3 text-[10px] leading-relaxed text-on-canvas-muted">
                 <span className="inline-flex translate-y-[3px]"><EditedMarker /></span> marks a scan
                 that includes a value you typed in from your sheet.
               </p>
             )}
-            <Link href="/history" className="mt-[20px] block text-center text-[12px] font-bold text-[#7ee0cf] underline">
+            <Link href="/history" className="mt-[20px] block text-center text-[12px] font-bold text-brand-strong underline">
               See every scan
             </Link>
           </>
         )}
 
-        <p className="mt-[44px] text-center text-[10px] text-[#fcfcfc]/60">
+        <p className="mt-[44px] text-center text-[10px] text-on-canvas-muted">
           © 2026 InForm. For educational purposes only.
         </p>
       </div>

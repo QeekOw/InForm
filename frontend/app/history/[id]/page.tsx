@@ -54,17 +54,17 @@ export default function ScanDetailPage() {
   }, [account, authLoading, params.id, router]);
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
-      <header className="flex h-[120px] items-start justify-between bg-gradient-to-b from-black/60 to-transparent px-[30px] pt-[48px]">
+    <PhoneFrame bg="bg-canvas">
+      <header className="flex h-[120px] items-start justify-between px-[30px] pt-[48px]">
         <BackButton href="/history" label="Back to history" />
-        <h1 className="text-[20px] font-bold tracking-[0.02em] text-[#fcfcfc]">
+        <h1 className="text-[20px] font-bold tracking-[0.02em] text-on-canvas">
           {state.status === "ready" ? formatDate(state.scan.created_at) : "Scan"}
         </h1>
       </header>
 
       <div className="space-y-[15px] px-[30px] pb-[40px] pt-[20px]">
         {(authLoading || state.status === "loading") && (
-          <p role="status" className="text-center text-[12px] text-white/60">
+          <p role="status" className="text-center text-[12px] text-on-canvas-muted">
             Loading this scan…
           </p>
         )}
@@ -106,7 +106,7 @@ export default function ScanDetailPage() {
             <div className="grid grid-cols-2 gap-[15px]">
               <div className={`${cardClass} p-[20px] text-center`}>
                 <p className="text-[10px] font-bold">Daily Energy Target</p>
-                <p className="mt-[8px] text-[24px] font-bold leading-none text-[#117d69]">
+                <p className="mt-[8px] text-[24px] font-bold leading-none text-brand-strong">
                   {fmt(state.scan.nutrition.target_calories_kcal)}
                 </p>
                 <p className="mt-[2px] text-[8px] text-black/60">kilocalories / day</p>
@@ -128,7 +128,7 @@ export default function ScanDetailPage() {
                     <div key={label} className="flex items-center justify-between">
                       <dt>{label}</dt>
                       <dd>
-                        <strong className="text-[13px] text-[#117d69]">{fmt(grams)}</strong> g
+                        <strong className="text-[13px] text-brand-strong">{fmt(grams)}</strong> g
                       </dd>
                     </div>
                   ))}
@@ -139,7 +139,7 @@ export default function ScanDetailPage() {
             <section className={`${cardClass} p-[20px]`}>
               <h2 className="text-[10px] font-bold">Left / Right Balance</h2>
               {state.scan.exercises.detected_imbalances.length === 0 ? (
-                <p className="mt-[8px] text-[11px] text-[#0b5e4f]">
+                <p className="mt-[8px] text-[11px] text-brand-strong">
                   Your left and right sides were within 5% of each other at this scan.
                 </p>
               ) : (
@@ -155,10 +155,10 @@ export default function ScanDetailPage() {
               <h2 className="text-[10px] font-bold">Recommended Workout</h2>
               <ul className="mt-[12px] space-y-[8px]">
                 {state.scan.exercises.exercises.map((ex) => (
-                  <li key={ex.name} className="rounded-[8px] border border-[#d9d9d9] px-[15px] py-[9px]">
+                  <li key={ex.name} className="rounded-[8px] border border-line px-[15px] py-[9px]">
                     <p className="flex flex-wrap items-center gap-[8px] text-[12px] font-bold">
                       {ex.name}
-                      <span className="rounded-[4px] bg-[#117d69]/20 px-[5px] py-[2px] text-[8px] font-bold text-[#0b5e4f]">
+                      <span className="rounded-[4px] bg-brand-soft px-[5px] py-[2px] text-[8px] font-bold text-brand-strong">
                         {MOVEMENT_TYPES[ex.movement_type]}
                       </span>
                     </p>
@@ -172,9 +172,9 @@ export default function ScanDetailPage() {
             </section>
 
             {/* A saved Scan froze whether the AI wrote this or it's the plain fallback. */}
-            <section className="rounded-[15px] border-l-4 border-[#2dd4bf] bg-black/25 p-[20px] text-[#fcfcfc]">
+            <section className="rounded-[15px] border-l-4 border-brand bg-surface-muted p-[20px] text-on-canvas">
               <NarrativeProvenance source={state.scan.narrative_source} />
-              <div className="mt-3 space-y-2 text-[12px] leading-relaxed text-[#fcfcfc]/90">
+              <div className="mt-3 space-y-2 text-[12px] leading-relaxed text-on-canvas">
                 <NarrativeText text={state.scan.narrative_text} />
               </div>
             </section>

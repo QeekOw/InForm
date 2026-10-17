@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Icon from "./Icon";
 
 const circle =
-  "flex size-[16px] shrink-0 items-center justify-center rounded-full bg-brand-bright text-ink";
+  "flex size-[16px] shrink-0 items-center justify-center rounded-full bg-brand-strong text-on-brand";
 
 export const FLAG_MESSAGE =
   "This number may have been read incorrectly. Please compare it with your original InBody report.";
@@ -72,7 +72,7 @@ export function FlagMarker({
         <span
           id={bubbleId}
           role="status"
-          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-brand bg-brand/95 px-[11px] py-[8px] text-left text-[10px] font-medium leading-[1.4] text-on-canvas shadow-lg ${
+          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-brand bg-brand/95 px-[11px] py-[8px] text-left text-[10px] font-medium leading-[1.4] text-on-brand shadow-lg ${
             align === "right" ? "right-[-6px]" : "left-[-6px]"
           }`}
         >
@@ -139,7 +139,7 @@ export function NoteBubble({ id, children }: { id?: string; children: React.Reac
     <p
       id={id}
       role="alert"
-      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-brand bg-brand/9 px-[11px] py-[8px] text-[10px] font-medium leading-[1.4] text-on-canvas"
+      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-brand bg-brand/9 px-[11px] py-[8px] text-[10px] font-medium leading-[1.4] text-ink"
     >
       {/* tail pointing up at the value */}
       <span

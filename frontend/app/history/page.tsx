@@ -40,15 +40,15 @@ export default function History() {
   }, [account, authLoading, router]);
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
-      <header className="flex h-[120px] items-start justify-between bg-gradient-to-b from-black/60 to-transparent px-[30px] pt-[48px]">
+    <PhoneFrame bg="bg-canvas">
+      <header className="flex h-[120px] items-start justify-between px-[30px] pt-[48px]">
         <BackButton href="/dashboard" label="Back to dashboard" />
-        <h1 className="text-[24px] font-bold tracking-[0.02em] text-[#fcfcfc]">History</h1>
+        <h1 className="text-[24px] font-bold tracking-[0.02em] text-on-canvas">History</h1>
       </header>
 
       <div className="px-[30px] pb-[40px] pt-[30px]">
         {(authLoading || state.status === "loading") && (
-          <p role="status" className="text-center text-[12px] text-white/60">
+          <p role="status" className="text-center text-[12px] text-on-canvas-muted">
             Loading your history…
           </p>
         )}
@@ -78,7 +78,7 @@ export default function History() {
               <li key={scan.id}>
                 <Link
                   href={`/history/${scan.id}`}
-                  className={`${cardClass} block px-[20px] py-[15px] transition-shadow hover:ring-2 hover:ring-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee0cf]`}
+                  className={`${cardClass} block px-[20px] py-[15px] transition-shadow hover:ring-2 hover:ring-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[12px] font-bold">{formatDate(scan.created_at)}</p>
@@ -100,7 +100,7 @@ export default function History() {
                     ).map(([value, label]) => (
                       <div key={label} className="flex flex-col-reverse">
                         <dt className="text-[8px] text-black/60">{label}</dt>
-                        <dd className="text-[16px] font-bold text-[#117d69]">{value}</dd>
+                        <dd className="text-[16px] font-bold text-brand-strong">{value}</dd>
                       </div>
                     ))}
                   </dl>

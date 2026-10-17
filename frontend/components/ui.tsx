@@ -9,19 +9,17 @@ import Icon, { type IconName } from "./Icon";
 // --- Class tokens -----------------------------------------------------------
 
 const btnBase =
-  "flex min-h-tap w-full items-center justify-center gap-2.5 rounded-control px-4 text-sm font-bold tracking-[0.02em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full px-5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const btn = {
   /** Solid teal, the one main action on a screen. */
-  primary: `${btnBase} bg-brand text-on-canvas shadow-button hover:bg-brand-strong`,
-  /** Light grey, a neutral alternative (Google, Cancel, Retake). */
-  secondary: `${btnBase} bg-surface-muted text-ink hover:bg-line`,
-  /** White card-style button on dark screens (Edit, Discard, Choose other file). */
-  light: `${btnBase} bg-surface text-brand-strong shadow-card hover:bg-surface-muted`,
+  primary: `${btnBase} bg-brand text-on-brand hover:bg-brand-strong`,
+  /** White with a hairline border, the neutral alternative (Sign in, Cancel, Retake, Edit). */
+  secondary: `${btnBase} border border-line bg-surface text-ink hover:bg-surface-muted`,
   /** Translucent teal, the soft alternative (Continue as a Guest). */
   soft: `${btnBase} bg-brand-soft text-brand-strong hover:bg-line`,
   /** Destructive confirm in a dialog. */
-  danger: `${btnBase} bg-danger text-on-canvas hover:opacity-90`,
+  danger: `${btnBase} bg-danger text-on-brand hover:opacity-90`,
 };
 
 export const cardClass =
@@ -29,7 +27,7 @@ export const cardClass =
 
 /** Shared input shell so text inputs and selects line up exactly. */
 const inputShell =
-  "h-tap w-full rounded-control border border-line bg-field text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
+  "h-tap w-full rounded-control border border-line-strong bg-field text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
 
 // --- Layout -----------------------------------------------------------------
 
@@ -45,27 +43,13 @@ export function Card({
   return <Tag className={`${cardClass} ${className}`}>{children}</Tag>;
 }
 
-/** A full-bleed photo behind a dark gradient, as on the auth and result screens. */
-export function PhotoBackdrop({
-  src,
-  className = "absolute inset-0",
-  fade = "from-canvas/70 to-canvas-deep/70",
-}: {
-  src: string;
-  className?: string;
-  /** Tailwind gradient stops for the overlay. */
-  fade?: string;
-}) {
-  return (
-    <div aria-hidden="true" className={`pointer-events-none overflow-hidden ${className}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt="" src={src} className="size-full object-cover" />
-      <div className={`absolute inset-0 bg-gradient-to-b ${fade}`} />
-    </div>
-  );
+/** Retired: the light screens have no photos (docs/visual-redesign.md). Deleted with its callers in the clean-up step. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function PhotoBackdrop(_props: { src: string; className?: string; fade?: string }) {
+  return null;
 }
 
-/** Small teal pill, used for exercise types and status labels. */
+/** Small pill, used for exercise types and status labels. */
 export function Tag({
   children,
   tone = "teal",
@@ -83,7 +67,7 @@ export function Tag({
   };
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-0.5 text-2xs font-bold ${tones[tone]} ${className}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -259,7 +243,7 @@ export function RadioGroup<T extends string>({
         {options.map((o) => {
           const checked = value === o.value;
           return (
-            <label key={o.value} className="flex min-h-tap cursor-pointer items-center gap-2.5 pr-4 text-sm font-bold">
+            <label key={o.value} className="flex min-h-tap cursor-pointer items-center gap-2.5 pr-4 text-sm font-semibold">
               <input
                 type="radio"
                 name={name}
@@ -308,8 +292,8 @@ export function OptionCards<T extends string>({
               key={o.value}
               className={`flex min-h-tap cursor-pointer items-center gap-2.5 rounded-control border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
                 checked
-                  ? "border-brand bg-brand-soft font-bold text-brand-strong"
-                  : "border-line bg-field"
+                  ? "border-brand bg-brand-soft font-semibold text-brand-strong"
+                  : "border-line-strong bg-field text-ink"
               }`}
             >
               <input
@@ -397,7 +381,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (dismissible && e.target === e.currentTarget) onClose();
       }}
@@ -487,6 +471,15 @@ export function GoogleLogo() {
         // eslint-disable-next-line @next/next/no-img-element
         <img key={n} alt="" src={`/icons/auth/google-${n}.svg`} className="absolute inset-0 size-full" />
       ))}
+    </span>
+  );
+}
+
+/** Text wordmark: "InForm" with "In" in teal. Replaces the PNG logo drawn for dark screens. */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`text-[20px] font-semibold tracking-[-0.02em] text-ink ${className}`}>
+      <span className="text-brand-strong">In</span>Form
     </span>
   );
 }

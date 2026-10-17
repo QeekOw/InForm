@@ -75,17 +75,17 @@ function SignInContent() {
     : "/sign-up";
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       <PhotoBackdrop src="/bg/login.jpg" className="absolute inset-0" />
 
       <div className="sign-in-layout relative z-10">
         <BackButton href={redirectParam || "/"} screenAligned />
 
-        <h1 className="sign-in-title text-center font-bold tracking-[0.02em] text-[#fcfcfc]">
+        <h1 className="sign-in-title text-center font-bold tracking-[0.02em] text-on-canvas">
           Login
         </h1>
         {isSavingScan && (
-          <p className="mt-1 text-center text-[12px] font-medium text-[#7ee0cf]">
+          <p className="mt-1 text-center text-[12px] font-medium text-brand-strong">
             Sign in to save your scan to your history
           </p>
         )}
@@ -145,7 +145,7 @@ function SignInContent() {
             <p
               role="status"
               aria-live="polite"
-              className="sign-in-notice mt-3 rounded-[8px] bg-[#117d69]/10 px-3 py-2 text-center text-[#0b5c4d]"
+              className="sign-in-notice mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-center text-brand-strong"
             >
               {notice}
             </p>
@@ -180,7 +180,7 @@ function SignInContent() {
           </Link>
         </Card>
 
-        <p className="sign-in-footer text-center font-bold tracking-[0.02em] text-[#fcfcfc]">
+        <p className="sign-in-footer text-center font-bold tracking-[0.02em] text-on-canvas">
           Need an account?{" "}
           <Link href={signUpHref} className="underline">
             Sign Up
@@ -195,8 +195,8 @@ export default function SignIn() {
   return (
     <Suspense
       fallback={
-        <PhoneFrame bg="bg-[#3e3e3e]" scrollable={false}>
-          <div className="flex h-full items-center justify-center text-[14px] text-white">
+        <PhoneFrame bg="bg-canvas" scrollable={false}>
+          <div className="flex h-full items-center justify-center text-[14px] text-on-canvas">
             Loading…
           </div>
         </PhoneFrame>

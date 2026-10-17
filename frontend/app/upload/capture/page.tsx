@@ -140,7 +140,7 @@ export default function Capture() {
           className={`size-full object-cover ${state === "ready" ? "" : "hidden"}`}
         />
         {state === "requesting" && (
-          <p className="px-10 text-center text-[12px] text-white/50">Starting camera…</p>
+          <p className="px-10 text-center text-[12px] text-white/60">Starting camera…</p>
         )}
         {(state === "denied" || state === "unsupported") && (
           <div className="px-10 text-center text-[12px] text-white/80">
@@ -169,12 +169,12 @@ export default function Capture() {
         )}
       </div>
 
-      <BackButton href="/upload" screenAligned />
+      <BackButton href="/upload" screenAligned className="text-white!" />
 
       {/* Bottom control tray */}
       <div className="absolute inset-x-0 bottom-0 h-[234px] bg-gradient-to-t from-black/80 to-black/30" />
 
-      <div className="absolute left-1/2 top-[562px] flex h-[53px] w-[280px] -translate-x-1/2 items-center justify-center rounded-[15px] bg-[#117d69]/70 px-4 backdrop-blur-sm">
+      <div className="absolute left-1/2 top-[562px] flex h-[53px] w-[280px] -translate-x-1/2 items-center justify-center rounded-[15px] bg-brand px-4 backdrop-blur-sm">
         <p className="text-center text-[12px] font-bold tracking-[0.02em] text-white">
           Make sure the report is well-lit, fully visible, and easy to read.
         </p>
@@ -194,7 +194,7 @@ export default function Capture() {
           aria-label="Take photo"
           onClick={handleCapture}
           disabled={state !== "ready" || liveReadAvailable !== true}
-          className="flex size-[85px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#7ee0cf]"
+          className="flex size-[85px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand"
         >
           <span className="size-[61px] rounded-full bg-white" />
         </button>
@@ -203,7 +203,7 @@ export default function Capture() {
         <span
           aria-hidden="true"
           title="Flash isn't supported in browsers yet"
-          className="absolute right-[62px] flex size-[42px] items-center justify-center rounded-full bg-white/15 text-white/50"
+          className="absolute right-[62px] flex size-[42px] items-center justify-center rounded-full bg-white/15 text-white/60"
         >
           <Icon name="flash" size={24} />
         </span>

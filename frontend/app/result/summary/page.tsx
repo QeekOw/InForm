@@ -42,26 +42,26 @@ export default function ResultSummary() {
   }, []);
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
+    <PhoneFrame bg="bg-canvas">
       <div className="flex items-start gap-3 px-[30px] pt-[48px]">
         <BackButton href="/result" label="Back to your results" />
-        <h1 className="text-[24px] font-bold text-[#fcfcfc]">Your plan, in words</h1>
+        <h1 className="text-[24px] font-bold text-on-canvas">Your plan, in words</h1>
       </div>
 
       {!loaded ? (
-        <div className="mx-[24px] mt-[24px] flex h-[120px] items-center justify-center rounded-[15px] bg-[#2a2a2a]">
-          <p className="text-[12px] text-white/50">Loading…</p>
+        <div className="mx-[24px] mt-[24px] flex h-[120px] items-center justify-center rounded-[15px] bg-surface-muted">
+          <p className="text-[12px] text-on-canvas-muted">Loading…</p>
         </div>
       ) : narrative ? (
         <>
-          <section className="mx-[24px] mb-8 mt-[24px] rounded-[15px] border-l-4 border-[#2dd4bf] bg-[#2a2a2a] p-[18px] text-[#fcfcfc]">
+          <section className="mx-[24px] mb-8 mt-[24px] rounded-[15px] border-l-4 border-brand bg-surface-muted p-[18px] text-on-canvas">
             <NarrativeProvenance source={narrative.source} />
             <div className="mt-4 space-y-2 font-serif text-[14px] leading-relaxed">
               <NarrativeText text={narrative.text} />
             </div>
           </section>
 
-          <p className="mx-[24px] mb-10 text-[10px] leading-relaxed text-white/50">
+          <p className="mx-[24px] mb-10 text-[10px] leading-relaxed text-on-canvas-muted">
             General fitness information, not medical advice. Your targets come from published
             formulas applied to your measurements, and take no account of any medical condition.
           </p>
@@ -75,7 +75,7 @@ export default function ResultSummary() {
           </p>
           <Link
             href="/result"
-            className="mt-4 flex h-[40px] w-full items-center justify-center rounded-lg bg-[#117d69] text-[14px] font-bold text-white shadow-sm"
+            className="mt-4 flex h-[40px] w-full items-center justify-center rounded-lg bg-brand text-[14px] font-bold text-on-brand shadow-sm"
           >
             Go to your results
           </Link>

@@ -1,13 +1,14 @@
+import Source from "./Source";
 import { Tag } from "./ui";
 
 export type ValueStatus = "flagged" | "unread" | "edited" | "checked";
 
-const BADGE: Record<ValueStatus, { text: string; tone: "amber" | "rose" | "teal" | "sky" }> = {
+// Flagged and unread keep a Tag because the person has to act on them;
+// checked and edited are just provenance (docs/visual-redesign.md).
+const TAG = {
   flagged: { text: "Check", tone: "amber" },
   unread: { text: "Not read", tone: "rose" },
-  edited: { text: "Edited", tone: "teal" },
-  checked: { text: "Checked", tone: "sky" },
-};
+} as const;
 
 // Flags stay visible (docs/redesign-trial.md), so these are shown, not tucked behind a tap.
 const NOTE = {
@@ -16,10 +17,9 @@ const NOTE = {
 };
 
 /**
- * One extracted value: label left, value and unit right, with a text badge
- * when the value is flagged, unread, edited or checked. Render inside a <dl>.
- * Text colour comes from the surrounding screen; the badge and note carry
- * their own token colours so they read on dark and light backgrounds.
+ * One extracted value: label left, value and unit right, where it came from
+ * underneath. A flagged, unread or invalid value fills the whole row with its
+ * status colour and carries the note and action inside it. Render inside a <dl>.
  */
 export default function ValueRow({
   label,
@@ -42,26 +42,33 @@ export default function ValueRow({
   /** Id of the note, so an input can point aria-describedby at it. */
   noteId?: string;
 }) {
-  const shownNote = error || (status === "flagged" || status === "unread" ? (note ?? NOTE[status]) : null);
+  const needsAction = status === "flagged" || status === "unread";
+  const shownNote = error || (needsAction ? (note ?? NOTE[status]) : null);
+  const danger = Boolean(error) || status === "unread";
+  const row = shownNote
+    ? `my-1 rounded-control px-3 py-2 text-ink ${danger ? "bg-danger-soft" : "bg-flag-soft"}`
+    : "border-b border-line py-2 last:border-b-0";
   return (
-    <div className="flex flex-wrap items-center gap-x-2 py-1.5 text-xs">
+    <div className={`flex flex-wrap items-center gap-x-2 text-xs ${row}`}>
       <dt className="flex min-w-0 flex-1 items-center gap-2">
         <span>{label}</span>
-        {status && <Tag tone={BADGE[status].tone}>{BADGE[status].text}</Tag>}
+        {needsAction && <Tag tone={TAG[status].tone}>{TAG[status].text}</Tag>}
       </dt>
-      <dd className="shrink-0 font-bold tabular-nums">
+      <dd className="shrink-0 font-semibold tabular-nums">
         {value ?? "—"}
-        {value != null && unit && <span className="ml-0.5 text-2xs font-medium opacity-80">{unit}</span>}
+        {value != null && unit && <span className="ml-0.5 text-2xs font-medium text-ink-muted">{unit}</span>}
       </dd>
-      {shownNote && (
+      {shownNote ? (
         <dd
           id={noteId}
           role={error ? "alert" : undefined}
-          className={`mt-1 w-full rounded-control px-2 py-1 text-2xs font-medium ${
-            error || status === "unread" ? "bg-danger-soft text-danger" : "bg-flag-soft text-flag"
-          }`}
+          className={`mt-1 w-full text-2xs font-medium ${danger ? "text-danger" : "text-flag"}`}
         >
           {shownNote}
+        </dd>
+      ) : (
+        <dd className="w-full">
+          <Source kind={status === "edited" ? "typed" : status === "checked" ? "checked" : "sheet"} />
         </dd>
       )}
     </div>

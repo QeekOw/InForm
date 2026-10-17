@@ -41,7 +41,7 @@ export default function PhotoConfirm({
         <span aria-hidden="true">Back</span>
       </button>
 
-      <div className="mt-[32px] min-h-0 flex-1 overflow-hidden rounded-card bg-canvas-deep/40">
+      <div className="mt-[32px] min-h-0 flex-1 overflow-hidden rounded-card bg-ink/40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="The photo you're about to send" src={photo} className="size-full object-contain" />
       </div>
@@ -52,7 +52,7 @@ export default function PhotoConfirm({
         </p>
       )}
 
-      <button type="button" onClick={onAlternate} disabled={busy} className={`${btn.light} mt-6`}>
+      <button type="button" onClick={onAlternate} disabled={busy} className={`${btn.secondary} mt-6`}>
         <Icon name={alternateIcon} size={16} className="text-brand" />
         {alternateLabel}
       </button>

@@ -179,7 +179,7 @@ export default function Upload() {
   const ownPhotoOff = liveReadAvailable !== true;
 
   return (
-    <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+    <PhoneFrame bg="bg-canvas">
       <div className="px-7 pb-12 pt-12 text-on-canvas">
         <ScreenHeader
           title="Upload your InBody 270"
@@ -208,7 +208,7 @@ export default function Upload() {
             type="button"
             onClick={() => guard(() => router.push("/upload/capture"))}
             disabled={ownPhotoOff}
-            className={btn.light}
+            className={btn.secondary}
           >
             <Icon name="camera" size={20} />
             Take a photo
@@ -281,8 +281,8 @@ export default function Upload() {
                     disabled={busy}
                     aria-busy={working}
                     aria-label={`Use sample: ${sample.name}`}
-                    className={`${cardClass} flex h-full w-full flex-col p-1.5 text-left transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright disabled:cursor-wait ${
-                      selectedId === sample.id ? "ring-2 ring-brand-bright" : ""
+                    className={`${cardClass} flex h-full w-full flex-col p-1.5 text-left transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong disabled:cursor-wait ${
+                      selectedId === sample.id ? "ring-2 ring-brand-strong" : ""
                     }`}
                   >
                     <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-control bg-surface-muted">
@@ -298,7 +298,7 @@ export default function Upload() {
                         }}
                       />
                       {working && (
-                        <span className="absolute inset-0 flex items-center justify-center bg-canvas-deep/40">
+                        <span className="absolute inset-0 flex items-center justify-center bg-ink/40">
                           <span className="size-6 animate-spin rounded-full border-2 border-on-canvas border-t-transparent" />
                         </span>
                       )}
@@ -315,7 +315,7 @@ export default function Upload() {
                     aria-label={`Details: ${sample.name}`}
                     className="group absolute right-1.5 top-1.5 flex size-tap items-center justify-center rounded-full focus:outline-none"
                   >
-                    <span className="flex size-7 items-center justify-center rounded-full bg-brand text-on-canvas shadow-card group-focus-visible:ring-2 group-focus-visible:ring-brand-bright">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-brand text-on-brand shadow-card group-focus-visible:ring-2 group-focus-visible:ring-brand-strong">
                       <Icon name="eye" size={16} />
                     </span>
                   </button>

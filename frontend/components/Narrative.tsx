@@ -6,6 +6,9 @@
 // generated either way — they come out of the pipeline's fixed formulas — and the
 // note says so, so the label can't be mistaken for a claim about the figures.
 
+import Icon from "./Icon";
+import Source from "./Source";
+
 export type NarrativeSource = "generated" | "fallback";
 
 export const NARRATIVE_SOURCES: Record<NarrativeSource, { label: string; note: string }> = {
@@ -50,11 +53,45 @@ export function NarrativeProvenance({
   source: NarrativeSource;
   className?: string;
 }) {
-  const { label, note } = NARRATIVE_SOURCES[source];
   return (
     <div className={className}>
-      <p className="text-2xs font-bold uppercase tracking-wider text-brand-bright">{label}</p>
-      <p className="mt-1 text-xs leading-relaxed text-on-canvas-muted">{note}</p>
+      <Source kind={source === "generated" ? "written" : "template"} />
+      <p className="mt-1 text-xs leading-relaxed text-ink-muted">{NARRATIVE_SOURCES[source].note}</p>
     </div>
+  );
+}
+
+/** The written plan as a collapsed block. Flat and tinted, so it never looks like a computed card. */
+export function Narrative({
+  source,
+  text,
+  title = "Read your full plan",
+  children,
+  className = "",
+}: {
+  source: NarrativeSource;
+  text: string;
+  title?: string;
+  /** Anything under the text, such as the not-medical-advice line. */
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <details className={`group rounded-card border border-line bg-surface-muted text-ink ${className}`}>
+      <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-3 rounded-card px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm font-semibold">{title}</span>
+          <Source kind={source === "generated" ? "written" : "template"} />
+        </span>
+        <Icon name="caretDown" size={20} className="shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4">
+        <p className="text-xs leading-relaxed text-ink-muted">{NARRATIVE_SOURCES[source].note}</p>
+        <div className="mt-3 space-y-2 text-sm leading-relaxed">
+          <NarrativeText text={text} />
+        </div>
+        {children}
+      </div>
+    </details>
   );
 }
