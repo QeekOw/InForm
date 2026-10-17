@@ -53,7 +53,7 @@ export function NarrativeProvenance({
   const { label, note } = NARRATIVE_SOURCES[source];
   return (
     <div className={className}>
-      <p className="text-[10px] font-bold uppercase tracking-wider text-[#2dd4bf]">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-wider text-brand-bright">{label}</p>
       <p className="mt-1 text-[10px] leading-relaxed text-white/60">{note}</p>
     </div>
   );

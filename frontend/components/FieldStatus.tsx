@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Icon from "./Icon";
 
 const circle =
-  "flex size-[16px] shrink-0 items-center justify-center rounded-full bg-[#5cbfa8] text-white";
+  "flex size-[16px] shrink-0 items-center justify-center rounded-full bg-brand-bright text-ink";
 
 export const FLAG_MESSAGE =
   "This number may have been read incorrectly. Please compare it with your original InBody report.";
@@ -72,7 +72,7 @@ export function FlagMarker({
         <span
           id={bubbleId}
           role="status"
-          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-[#117d69] bg-[rgba(17,125,105,0.95)] px-[11px] py-[8px] text-left text-[10px] font-medium leading-[1.4] text-[#fcfcfc] shadow-lg ${
+          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-brand bg-brand/95 px-[11px] py-[8px] text-left text-[10px] font-medium leading-[1.4] text-on-canvas shadow-lg ${
             align === "right" ? "right-[-6px]" : "left-[-6px]"
           }`}
         >
@@ -114,7 +114,7 @@ export function EditedMarker() {
 export function MarkerLegend({ edited, checked }: { edited: boolean; checked: boolean }) {
   if (!edited && !checked) return null;
   return (
-    <p className="mt-[14px] flex flex-wrap items-center gap-x-[14px] gap-y-1 text-[10px] text-[#fcfcfc]/70">
+    <p className="mt-[14px] flex flex-wrap items-center gap-x-[14px] gap-y-1 text-[10px] text-on-canvas/70">
       {edited && (
         <span className="flex items-center gap-[6px]">
           <EditedMarker /> Edited by you
@@ -139,12 +139,12 @@ export function NoteBubble({ id, children }: { id?: string; children: React.Reac
     <p
       id={id}
       role="alert"
-      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-[#117d69] bg-[rgba(17,125,105,0.9)] px-[11px] py-[8px] text-[10px] font-medium leading-[1.4] text-[#fcfcfc]"
+      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-brand bg-brand/9 px-[11px] py-[8px] text-[10px] font-medium leading-[1.4] text-on-canvas"
     >
       {/* tail pointing up at the value */}
       <span
         aria-hidden="true"
-        className="absolute -top-[6px] right-[24px] size-[10px] rotate-45 border-l-2 border-t-2 border-[#117d69] bg-[rgba(17,125,105,0.9)]"
+        className="absolute -top-[6px] right-[24px] size-[10px] rotate-45 border-l-2 border-t-2 border-brand bg-brand/9"
       />
       {children}
     </p>

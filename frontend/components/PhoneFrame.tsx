@@ -22,9 +22,9 @@ export default function PhoneFrame({
   scrollable?: boolean;
 }) {
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 items-center justify-center bg-[#0a0a0a]">
+    <div className="flex h-full min-h-0 w-full flex-1 items-center justify-center bg-black">
       <div
-        className="relative h-full max-h-[874px] w-[min(430px,49.2dvh)] overflow-hidden rounded-[48px] border-[8px] border-[#252525] bg-[#050505] p-[4px] shadow-[0_24px_80px_rgba(0,0,0,0.65)] max-[430px]:max-h-none max-[430px]:w-full max-[430px]:rounded-none max-[430px]:border-0 max-[430px]:p-0 max-[430px]:shadow-none"
+        className="relative h-full max-h-[874px] w-[min(430px,49.2dvh)] overflow-hidden rounded-[48px] border-[8px] border-canvas-deep bg-black p-[4px] shadow-2xl shadow-black/65 max-[430px]:max-h-none max-[430px]:w-full max-[430px]:rounded-none max-[430px]:border-0 max-[430px]:p-0 max-[430px]:shadow-none"
       >
         <div
           className={`phone-screen relative h-full w-full overflow-x-hidden ${
@@ -36,7 +36,7 @@ export default function PhoneFrame({
             <header className="relative z-30 flex h-[48px] w-full shrink-0 items-center justify-between px-6 pt-3">
               <Link
                 href="/"
-                className="inline-flex items-center transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-[#117d69] focus:ring-offset-2 focus:ring-offset-transparent rounded"
+                className="inline-flex items-center transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:ring-offset-transparent rounded"
                 aria-label="InForm Home"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

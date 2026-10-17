@@ -71,8 +71,9 @@ export default function BackButton({
   const { canGoBack } = useBackTrail(pathname);
 
   // Figma "back" pill: 75x28, light gradient, arrow + label.
-  const position = screenAligned ? "absolute left-[30px] top-[48px] z-20" : "";
-  const shell = `inline-flex h-[28px] w-[75px] shrink-0 items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] text-[12px] font-bold tracking-[0.04em] text-black shadow-sm transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#117d69] ${position} ${className}`;
+  // The pill is 28px tall; the ::after strip pads its hit area to the 44px tap minimum.
+  const position = screenAligned ? "absolute left-[30px] top-[48px] z-20" : "relative";
+  const shell = `inline-flex h-[28px] after:absolute after:inset-x-0 after:-inset-y-2 w-[75px] shrink-0 items-center justify-center gap-[5px] rounded-full bg-gradient-to-b from-surface to-surface-muted text-xs font-bold tracking-[0.04em] text-ink shadow-sm transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${position} ${className}`;
   const content = (
     <>
       <Icon name="arrowLeft" size={16} />

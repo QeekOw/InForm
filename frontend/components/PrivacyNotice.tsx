@@ -88,7 +88,7 @@ function PrivacyNoticeDialog({
           type="checkbox"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-[1px] size-[16px] shrink-0 accent-[#117d69]"
+          className="mt-[1px] size-[16px] shrink-0 accent-brand"
         />
         I&apos;ve read and understood the Student Project and Privacy Notice.
       </label>

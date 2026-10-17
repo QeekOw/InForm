@@ -29,13 +29,13 @@ export default function PhotoConfirm({
   error?: string | null;
 }) {
   return (
-    <div className="fixed inset-y-0 left-1/2 z-40 flex w-full max-w-[402px] -translate-x-1/2 flex-col bg-[#3e3e3e] px-[30px] pb-[48px] pt-[48px]">
+    <div className="fixed inset-y-0 left-1/2 z-40 flex w-full max-w-[402px] -translate-x-1/2 flex-col bg-canvas px-[30px] pb-[48px] pt-[48px]">
       <button
         type="button"
         onClick={onBack}
         disabled={busy}
         aria-label="Back"
-        className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] self-start rounded-[60px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#117d69]"
+        className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] self-start rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <Icon name="arrowLeft" size={16} />
         <span aria-hidden="true">Back</span>
@@ -53,7 +53,7 @@ export default function PhotoConfirm({
       )}
 
       <button type="button" onClick={onAlternate} disabled={busy} className={`${btn.light} mt-[23px] text-black`}>
-        <Icon name={alternateIcon} size={16} className="text-[#117d69]" />
+        <Icon name={alternateIcon} size={16} className="text-brand" />
         {alternateLabel}
       </button>
       <button type="button" onClick={onConfirm} disabled={busy} className={`${btn.primary} mt-[10px]`}>

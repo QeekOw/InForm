@@ -26,7 +26,7 @@ export type TrendPoint = {
   corrected: boolean;
 };
 
-const ACCENT = "#117d69";
+const ACCENT = "var(--color-brand)";
 
 function formatValue(value: number, unit: string, decimals: number): string {
   return `${value.toFixed(decimals)}${unit ? ` ${unit}` : ""}`;
@@ -69,14 +69,14 @@ export default function TrendChart({
   // (Requirement 6.3).
   if (points.length === 1) {
     return (
-      <div className="rounded-[15px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] p-[20px] text-black shadow-[0_4px_16px_rgba(0,0,0,0.18)]">
+      <div className="rounded-[15px] bg-gradient-to-b from-surface to-surface-muted p-[20px] text-black shadow-card">
         <div className="flex items-baseline justify-between">
           <p className="text-[12px] font-bold">{title}</p>
           {latest.corrected && (
             <EditedMarker />
           )}
         </div>
-        <p className="mt-1 text-[26px] font-bold text-[#117d69]">
+        <p className="mt-1 text-[26px] font-bold text-brand">
           {latest.value.toFixed(decimals)}
           {unit && <span className="ml-1 text-[12px] font-medium opacity-60">{unit}</span>}
         </p>
@@ -88,10 +88,10 @@ export default function TrendChart({
   }
 
   return (
-    <div className="rounded-[15px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] p-[20px] text-black shadow-[0_4px_16px_rgba(0,0,0,0.18)]">
+    <div className="rounded-[15px] bg-gradient-to-b from-surface to-surface-muted p-[20px] text-black shadow-card">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[12px] font-bold">{title}</p>
-        <p className="text-[24px] font-bold leading-none text-[#117d69]">
+        <p className="text-[24px] font-bold leading-none text-brand">
           {latest.value.toFixed(decimals)}
           {unit && <span className="ml-0.5 text-[10px] font-medium text-black/60">{unit}</span>}
         </p>
@@ -101,16 +101,16 @@ export default function TrendChart({
       <div className="mt-2 h-[120px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
-            <CartesianGrid stroke="#00000010" vertical={false} />
+            <CartesianGrid stroke="var(--color-line)" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 9, fill: "#71717a" }}
+              tick={{ fontSize: 9, fill: "var(--color-ink-muted)" }}
               tickLine={false}
-              axisLine={{ stroke: "#00000015" }}
+              axisLine={{ stroke: "var(--color-line)" }}
               interval="preserveStartEnd"
             />
             <YAxis
-              tick={{ fontSize: 9, fill: "#71717a" }}
+              tick={{ fontSize: 9, fill: "var(--color-ink-muted)" }}
               tickLine={false}
               axisLine={false}
               domain={["auto", "auto"]}
@@ -129,7 +129,7 @@ export default function TrendChart({
               contentStyle={{
                 fontSize: 11,
                 borderRadius: 8,
-                border: "1px solid #00000015",
+                border: "1px solid var(--color-line)",
               }}
             />
             <Line
