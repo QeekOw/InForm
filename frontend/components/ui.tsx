@@ -12,7 +12,7 @@ const btnBase =
   "flex min-h-tap w-full items-center justify-center gap-2.5 rounded-control px-4 text-sm font-bold tracking-[0.02em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const btn = {
-  /** Teal gradient, the main action on a screen. */
+  /** Solid teal, the one main action on a screen. */
   primary: `${btnBase} bg-brand text-on-canvas shadow-button hover:bg-brand-strong`,
   /** Light grey, a neutral alternative (Google, Cancel, Retake). */
   secondary: `${btnBase} bg-surface-muted text-ink hover:bg-line`,
@@ -410,7 +410,7 @@ export function Modal({
         tabIndex={-1}
         className={`${cardClass} max-h-[90vh] w-full overflow-y-auto p-6 focus:outline-none ${widthClass}`}
       >
-        <h2 id={titleId} className="flex items-start justify-center gap-2 text-center text-xl font-bold leading-tight">
+        <h2 id={titleId} className="flex items-start justify-center gap-2 text-center text-heading">
           {icon}
           <span>{title}</span>
         </h2>

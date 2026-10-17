@@ -49,6 +49,22 @@
   --text-xs: 12px;
   --text-xs--line-height: 1.45;
 
+  /* Headings, largest first. Each sets size, line height, tracking and weight. */
+  --text-display: 32px; /* hero line on Home, Profile, Sign-up */
+  --text-display--line-height: 1.18;
+  --text-display--letter-spacing: 0.02em;
+  --text-display--font-weight: 700;
+  --text-title: 24px; /* the one screen title (h1) */
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: 0.02em;
+  --text-title--font-weight: 700;
+  --text-heading: 20px; /* dialog and sheet titles */
+  --text-heading--line-height: 1.25;
+  --text-heading--font-weight: 700;
+  --text-subheading: 16px; /* section heading inside a screen (h2) */
+  --text-subheading--line-height: 1.3;
+  --text-subheading--font-weight: 700;
+
   /* Shape */
   --radius-control: 10px;
   --radius-card: 16px;
