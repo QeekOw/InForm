@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import PhoneFrame from "@/components/PhoneFrame";
 import ReportPhoto from "@/components/ReportPhoto";
 import ScreenHeader from "@/components/ScreenHeader";
+import { Card } from "@/components/ui";
 import { API_URL } from "@/lib/config";
 import { type ReadJob } from "@/lib/inbody";
 import { isSubmittableImageData } from "@/lib/photo";
@@ -182,31 +183,31 @@ function AnalyzingContent() {
           backLabel="Stop waiting and go back"
         />
 
-        <div className="mx-auto mt-6 aspect-[5/7] w-full max-w-64 rounded-card bg-surface p-2 shadow-card">
+        <Card className="mx-auto mt-6 aspect-[5/7] w-full max-w-64 p-2">
           <div className="relative size-full overflow-hidden rounded-control bg-surface-muted">
             <ReportPhoto />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="" className="absolute inset-x-0 w-full animate-scan" src={imgScanLine} />
           </div>
-        </div>
+        </Card>
 
         {/* Honest progress: a real percentage, not an endless spinner */}
         <div className="mt-6" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Reading progress">
           <div className="flex items-baseline justify-between gap-3 text-xs">
-            <span className="font-bold text-brand-strong">{message}</span>
-            <span className="font-mono font-bold">{percent}%</span>
+            <span className="font-semibold text-brand-strong">{message}</span>
+            <span className="font-semibold tabular-nums">{percent}%</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-on-canvas/15">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-brand-strong transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-brand transition-all duration-300 ease-out"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="mt-2 text-xs text-on-canvas-muted">{elapsed}s elapsed</p>
+          <p className="mt-2 text-xs tabular-nums text-ink-muted">{elapsed}s elapsed</p>
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-control bg-danger-soft px-3 py-2 text-xs font-medium text-danger">
+          <p role="status" className="mt-4 text-xs text-ink-muted">
             {error}
           </p>
         )}

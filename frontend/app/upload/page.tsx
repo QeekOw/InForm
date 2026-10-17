@@ -8,7 +8,7 @@ import PhoneFrame from "@/components/PhoneFrame";
 import PhotoConfirm from "@/components/PhotoConfirm";
 import { usePrivacyGate } from "@/components/PrivacyNotice";
 import ScreenHeader from "@/components/ScreenHeader";
-import { btn, cardClass, Modal, OrDivider, Tag } from "@/components/ui";
+import { btn, Card, cardClass, Modal, OrDivider, Tag } from "@/components/ui";
 import { useAuth } from "@/lib/AuthProvider";
 import { API_URL } from "@/lib/config";
 import { type Capabilities, type ReadJob, type SampleExtraction, type SampleSheetMeta } from "@/lib/inbody";
@@ -187,10 +187,14 @@ export default function Upload() {
           backFallbackHref={account ? "/dashboard" : "/"}
         />
 
+        {/* A refusal handed over by another screen: calm and neutral, never an error color. */}
         {notice && (
-          <p role="status" className="mt-3 text-xs text-on-canvas-muted">
-            {notice}
-          </p>
+          <Card className="mt-5 p-4">
+            <div role="status">
+              <p className="text-sm font-semibold">That read stopped</p>
+              <p className="mt-1 text-xs text-ink-muted">{notice}</p>
+            </div>
+          </Card>
         )}
 
         <div className="mt-6 space-y-3">
@@ -216,10 +220,12 @@ export default function Upload() {
         </div>
 
         {liveReadAvailable === false && (
-          <p className="mt-3 text-xs text-on-canvas-muted">
-            Reading your own sheet isn&apos;t available on this server yet. The samples below
-            work end to end.
-          </p>
+          <Card className="mt-4 p-4">
+            <p className="text-sm font-semibold">Your own sheet can&apos;t be read here yet</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              This server has no model to read a photo. The samples below work end to end.
+            </p>
+          </Card>
         )}
         {uploadError && !stagedPhoto && (
           <p role="alert" className={`mt-3 ${alertClass}`}>
@@ -227,7 +233,7 @@ export default function Upload() {
           </p>
         )}
 
-        <div className="mt-1 flex justify-center text-on-canvas-muted">
+        <div className="mt-1 flex justify-center text-ink-muted">
           <InfoSheet title="Getting a good photo" label="Photo tips">
             <p>Only the InBody 270 sheet is supported for now.</p>
             <ul className="list-disc space-y-1.5 pl-4">
@@ -244,7 +250,7 @@ export default function Upload() {
 
         <div className="mt-4 flex items-center justify-between gap-2">
           <h2 className="text-subheading">Sample sheets</h2>
-          <InfoSheet title="About the samples" label="" className="-mr-3 text-on-canvas-muted">
+          <InfoSheet title="About the samples" label="" className="-mr-3 text-ink-muted">
             <p>
               Each sample opens with a stored reading, so you can see the whole flow without a
               sheet of your own.
@@ -261,7 +267,7 @@ export default function Upload() {
         </div>
 
         {loadingList ? (
-          <p role="status" className="mt-3 text-xs text-on-canvas-muted">
+          <p role="status" className="mt-3 text-xs text-ink-muted">
             Loading samples…
           </p>
         ) : listError ? (
@@ -281,8 +287,8 @@ export default function Upload() {
                     disabled={busy}
                     aria-busy={working}
                     aria-label={`Use sample: ${sample.name}`}
-                    className={`${cardClass} flex h-full w-full flex-col p-1.5 text-left transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong disabled:cursor-wait ${
-                      selectedId === sample.id ? "ring-2 ring-brand-strong" : ""
+                    className={`${cardClass} flex h-full w-full flex-col p-2 text-left transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-wait ${
+                      selectedId === sample.id ? "ring-2 ring-brand" : ""
                     }`}
                   >
                     <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-control bg-surface-muted">
@@ -299,13 +305,13 @@ export default function Upload() {
                       />
                       {working && (
                         <span className="absolute inset-0 flex items-center justify-center bg-ink/40">
-                          <span className="size-6 animate-spin rounded-full border-2 border-on-canvas border-t-transparent" />
+                          <span className="size-6 animate-spin rounded-full border-2 border-on-brand border-t-transparent" />
                         </span>
                       )}
                     </span>
                     <span className="flex flex-1 flex-col items-start gap-1 px-1 pb-1 pt-2">
                       <ProvenanceTag provenance={sample.provenance} />
-                      <span className="text-xs font-bold">{sample.name}</span>
+                      <span className="text-xs font-semibold">{sample.name}</span>
                     </span>
                   </button>
                   {/* Look at the sheet and its details without picking it. The 28px dot pads to a 44px hit area. */}
@@ -315,7 +321,7 @@ export default function Upload() {
                     aria-label={`Details: ${sample.name}`}
                     className="group absolute right-1.5 top-1.5 flex size-tap items-center justify-center rounded-full focus:outline-none"
                   >
-                    <span className="flex size-7 items-center justify-center rounded-full bg-brand text-on-brand shadow-card group-focus-visible:ring-2 group-focus-visible:ring-brand-strong">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-brand text-on-brand shadow-card group-focus-visible:ring-2 group-focus-visible:ring-brand">
                       <Icon name="eye" size={16} />
                     </span>
                   </button>
@@ -338,7 +344,7 @@ export default function Upload() {
               <ProvenanceTag provenance={viewing.provenance} />
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt={`Sample sheet: ${viewing.name}`} src={`${API_URL}${viewing.image_url}`} className="mt-3 w-full rounded-control" />
+            <img alt={`Sample sheet: ${viewing.name}`} src={`${API_URL}${viewing.image_url}`} className="mt-3 w-full rounded-card shadow-card" />
             {viewing.description && <p className="mt-3 text-xs text-ink-muted">{viewing.description}</p>}
             <button
               type="button"

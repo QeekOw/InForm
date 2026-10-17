@@ -7,7 +7,7 @@ import BackButton from "@/components/BackButton";
 import Icon from "@/components/Icon";
 import PhoneFrame from "@/components/PhoneFrame";
 import PhotoConfirm from "@/components/PhotoConfirm";
-import { btn } from "@/components/ui";
+import { btn, Card } from "@/components/ui";
 import { API_URL } from "@/lib/config";
 import { type ReadJob } from "@/lib/inbody";
 import { captureFromVideo } from "@/lib/photo";
@@ -140,32 +140,35 @@ export default function Capture() {
           className={`size-full object-cover ${state === "ready" ? "" : "hidden"}`}
         />
         {state === "requesting" && (
-          <p className="px-10 text-center text-[12px] text-white/60">Starting camera…</p>
+          <p className="px-10 text-center text-xs text-white/70">Starting camera…</p>
         )}
         {(state === "denied" || state === "unsupported") && (
-          <div className="px-10 text-center text-[12px] text-white/80">
-            <p>
-              {state === "denied"
-                ? "Camera access was denied. Allow it in your browser settings, or upload a file instead."
-                : "This browser can't open the camera."}
+          <Card className="mx-6 p-5 text-center">
+            <p className="text-sm font-semibold">
+              {state === "denied" ? "The camera is off" : "This browser can't open the camera"}
             </p>
+            {state === "denied" && (
+              <p className="mt-1 text-xs text-ink-muted">
+                Camera access was denied. Allow it in your browser settings, or upload a file instead.
+              </p>
+            )}
             <Link href="/upload" className={`${btn.primary} mt-4`}>
               Upload from device instead
             </Link>
-          </div>
+          </Card>
         )}
 
         {liveReadAvailable === false && (
-          <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-[15px] bg-black/85 p-4 text-center text-[12px] leading-relaxed text-white/85">
-            <p className="font-bold text-white">Nothing here could read the photo</p>
-            <p className="mt-1.5">
+          <Card className="absolute inset-x-6 top-1/2 -translate-y-1/2 p-5 text-center">
+            <p className="text-sm font-semibold">Nothing here could read the photo</p>
+            <p className="mt-1 text-xs text-ink-muted">
               The model that reads a sheet isn&apos;t installed on this server, so a picture
               wouldn&apos;t get you a plan.
             </p>
             <Link href="/upload" className={`${btn.primary} mt-3`}>
               Use a sample sheet instead
             </Link>
-          </div>
+          </Card>
         )}
       </div>
 
@@ -174,8 +177,8 @@ export default function Capture() {
       {/* Bottom control tray */}
       <div className="absolute inset-x-0 bottom-0 h-[234px] bg-gradient-to-t from-black/80 to-black/30" />
 
-      <div className="absolute left-1/2 top-[562px] flex h-[53px] w-[280px] -translate-x-1/2 items-center justify-center rounded-[15px] bg-brand px-4 backdrop-blur-sm">
-        <p className="text-center text-[12px] font-bold tracking-[0.02em] text-white">
+      <div className="absolute left-1/2 top-[562px] flex h-[53px] w-[280px] -translate-x-1/2 items-center justify-center rounded-card bg-brand px-4">
+        <p className="text-center text-xs font-semibold text-on-brand">
           Make sure the report is well-lit, fully visible, and easy to read.
         </p>
       </div>
