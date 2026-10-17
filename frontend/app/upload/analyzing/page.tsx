@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import PhoneFrame from "@/components/PhoneFrame";
 import ReportPhoto from "@/components/ReportPhoto";
+import ScreenHeader from "@/components/ScreenHeader";
 import { API_URL } from "@/lib/config";
 import { type ReadJob } from "@/lib/inbody";
 import { isSubmittableImageData } from "@/lib/photo";
@@ -21,12 +21,12 @@ function AnalyzingContent() {
 
   const [readId, setReadId] = useState<string | null>(null);
   // Whether the read id has been looked for yet. Without this, the polling
-  // effect below runs once with readId still null â€” before the session lookup
-  // has committed â€” and takes the no-read-id branch for a read that is in fact
+  // effect below runs once with readId still null — before the session lookup
+  // has committed — and takes the no-read-id branch for a read that is in fact
   // perfectly recoverable.
   const [readIdResolved, setReadIdResolved] = useState(false);
   const [progress, setProgress] = useState<number>(0);
-  const [message, setMessage] = useState<string>("Initializing analysis...");
+  const [message, setMessage] = useState<string>("Starting…");
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState<number>(0);
 
@@ -54,7 +54,7 @@ function AnalyzingContent() {
 
     if (!readId) {
       // No read to resume: not in the query param, not in session. The only
-      // remaining option is to start a fresh read â€” and only from something
+      // remaining option is to start a fresh read — and only from something
       // that is actually image data. The session photo may be a sample sheet's
       // server URL (stored for side-by-side display), which decodes to garbage
       // and comes back as an unreadable photo (Requirement 1.5).
@@ -154,7 +154,7 @@ function AnalyzingContent() {
           // If still pending, loop continues next poll immediately
         } catch (err) {
           console.error("Polling error, retrying...", err);
-          setError("Reconnecting to inference worker…");
+          setError("Lost the connection to the server. Reconnecting…");
           // Wait 2 seconds before retry on network error
           await new Promise((r) => setTimeout(r, 2000));
         }
@@ -171,28 +171,19 @@ function AnalyzingContent() {
   const percent = Math.min(100, Math.max(0, Math.round(progress * 100)));
 
   return (
-    <PhoneFrame bg="bg-[#3e3e3e]">
-      {/* Also the way out of a read taking longer than someone wants to wait;
-          the job keeps running server-side either way. */}
-      <BackButton href="/upload" label="Stop waiting and go back" screenAligned />
+    <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+      <div className="px-7 pb-12 pt-12 text-on-canvas">
+        {/* Also the way out of a read taking longer than someone wants to wait;
+            the job keeps running server-side either way. */}
+        <ScreenHeader
+          title="Reading your sheet"
+          subtitle={isLive || isUpload ? "This usually takes 10–45 seconds." : undefined}
+          backHref="/upload"
+          backLabel="Stop waiting and go back"
+        />
 
-      <div className="flex min-h-[874px] flex-col items-center px-[30px] pb-[40px] pt-[160px] text-[#fcfcfc]">
-        <h1
-          className="max-w-[240px] text-center text-[24px] font-bold leading-[1.2] tracking-[0.02em]"
-          aria-live="polite"
-        >
-          Analyzing your body composition...
-        </h1>
-        <p className="mt-[8px] text-center text-[12px] text-[#fcfcfc]/70">
-          {isUpload
-            ? "Reading the numbers off your photo"
-            : isLive
-              ? "Reading the sample sheet with the model"
-              : "Reading your sheet"}
-        </p>
-
-        <div className="relative mt-[34px] h-[370px] w-[265px] overflow-hidden rounded-[15px] bg-gradient-to-b from-[#fcfcfc] to-[#f3f3f3] p-[10px] shadow-[0_4px_16px_rgba(0,0,0,0.25)]">
-          <div className="relative size-full overflow-hidden rounded-[8px] bg-[#1f1f1f]">
+        <div className="mx-auto mt-6 aspect-[5/7] w-full max-w-64 rounded-card bg-surface p-2 shadow-card">
+          <div className="relative size-full overflow-hidden rounded-control bg-canvas-deep">
             <ReportPhoto />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="" className="absolute inset-x-0 w-full animate-scan" src={imgScanLine} />
@@ -200,23 +191,25 @@ function AnalyzingContent() {
         </div>
 
         {/* Honest progress: a real percentage, not an endless spinner */}
-        <div className="mt-[30px] w-full" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Reading progress">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="font-bold text-[#7ee0cf]">{message}</span>
+        <div className="mt-6" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Reading progress">
+          <div className="flex items-baseline justify-between gap-3 text-xs">
+            <span className="font-bold text-brand-bright">{message}</span>
             <span className="font-mono font-bold">{percent}%</span>
           </div>
-          <div className="mt-2 h-[6px] w-full overflow-hidden rounded-full bg-white/15">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-on-canvas/15">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#117d69] to-[#2dd4bf] transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-brand-bright transition-all duration-300 ease-out"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="mt-2 text-[10px] text-white/50">
-            {elapsed}s elapsed{isLive || isUpload ? " · usually 10–45 seconds" : ""}
-          </p>
+          <p className="mt-2 text-xs text-on-canvas-muted">{elapsed}s elapsed</p>
         </div>
 
-        {error && <p className="mt-2 text-center text-[11px] text-rose-300">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-3 rounded-control bg-danger-soft px-3 py-2 text-xs font-medium text-danger">
+            {error}
+          </p>
+        )}
       </div>
     </PhoneFrame>
   );
@@ -226,8 +219,8 @@ export default function Analyzing() {
   return (
     <Suspense
       fallback={
-        <PhoneFrame bg="bg-[#3e3e3e]">
-          <div className="flex h-full items-center justify-center text-white text-[14px]">
+        <PhoneFrame bg="bg-canvas">
+          <div className="flex h-full items-center justify-center text-sm text-on-canvas">
             Loading…
           </div>
         </PhoneFrame>
