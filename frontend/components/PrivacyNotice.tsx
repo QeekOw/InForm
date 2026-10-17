@@ -59,10 +59,10 @@ function PrivacyNoticeDialog({
         onCancel();
       }}
       widthClass="max-w-[291px]"
-      title={<span className="text-[16px]">Student Project and Privacy Notice</span>}
-      icon={<span aria-hidden="true" className="text-[16px]">⚠️</span>}
+      title={<span className="text-base">Student Project and Privacy Notice</span>}
+      icon={<span aria-hidden="true" className="text-base">⚠️</span>}
     >
-      <div className="mt-[14px] space-y-2 text-[11px] leading-[1.45] text-black/80">
+      <div className="mt-[14px] space-y-2 text-xs text-ink-muted">
         <p>
           InForm is an academic student research prototype. When you upload or photograph your
           InBody sheet:
@@ -83,7 +83,7 @@ function PrivacyNoticeDialog({
         </ul>
       </div>
 
-      <label className="mt-5 flex cursor-pointer items-start gap-[10px] text-[11px] font-bold leading-snug">
+      <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-xs font-bold leading-snug">
         <input
           type="checkbox"
           checked={agreed}

@@ -120,7 +120,7 @@ function ValueInput({
         onBlur={() => {
           if (typed !== null && !parseAndValidateFieldInput(field.key, typed).error) setTyped(null);
         }}
-        className="w-full min-w-0 bg-transparent text-right text-sm font-bold placeholder:text-ink-muted focus:outline-none"
+        className="h-full w-full min-w-0 bg-transparent text-right text-sm font-bold placeholder:text-ink-muted focus:outline-none"
       />
       <span className="shrink-0 text-2xs font-medium text-ink-muted">{field.unit}</span>
     </span>

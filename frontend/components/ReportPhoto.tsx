@@ -32,7 +32,7 @@ export default function ReportPhoto({
         {/* A multi-page PDF only ever has page 1 read, so say so next to the
             page the numbers were taken from (issue #81). */}
         {pagesNotice && (
-          <span className="absolute inset-x-0 bottom-0 bg-black/70 px-2 py-1 text-center text-[9px] font-medium text-white/90">
+          <span className="absolute inset-x-0 bottom-0 bg-black/70 px-2 py-1 text-center text-2xs font-medium text-on-canvas">
             {pagesNotice}
           </span>
         )}
@@ -44,8 +44,8 @@ export default function ReportPhoto({
     <div
       className={`flex size-full flex-col items-center justify-center p-4 text-center ${className}`}
     >
-      <span className="text-[12px] font-semibold text-white/80">InBody Scan</span>
-      <span className="mt-1 text-[9px] text-white/50">{emptyLabel}</span>
+      <span className="text-xs font-semibold text-on-canvas">InBody Scan</span>
+      <span className="mt-1 text-2xs text-on-canvas-muted">{emptyLabel}</span>
     </div>
   );
 }
