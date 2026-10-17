@@ -117,12 +117,12 @@ export default function Dashboard() {
           <dl className="grid grid-cols-2 gap-x-[20px] gap-y-[16px]">
             {stats.map((s) => (
               <div key={s.label}>
-                <dt className="text-[10px] text-black/70">{s.label}</dt>
+                <dt className="text-2xs text-ink-muted">{s.label}</dt>
                 <dd className="mt-[5px] text-[14px] font-bold">{s.value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-[6px] flex items-baseline justify-end gap-[6px] text-[8px] text-black/70">
+          <p className="mt-[6px] flex items-baseline justify-end gap-[6px] text-2xs text-ink-muted">
             Total Scans <span className="text-[14px] font-bold text-brand-strong">{scanCount ?? "…"}</span>
           </p>
           <Link href="/upload" className={`${btn.primary} mt-[8px]`}>
@@ -140,14 +140,14 @@ export default function Dashboard() {
         {state.status === "error" && (
           <div role="alert" className={`${cardClass} mt-[32px] p-[18px] text-center text-[12px]`}>
             <p className="font-bold text-rose-700">Couldn&apos;t load your scans</p>
-            <p className="mt-1 text-black/70">{state.message}</p>
+            <p className="mt-1 text-ink-muted">{state.message}</p>
           </div>
         )}
 
         {state.status === "ready" && state.scans.length === 0 && (
           <div className={`${cardClass} mt-[32px] p-[24px] text-center`}>
             <p className="text-[14px] font-bold">No scans yet</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-black/70">
+            <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
               Save your first scan and this becomes a record of how your body composition moves
               over time.
             </p>
@@ -168,7 +168,7 @@ export default function Dashboard() {
               {state.scans.length === 1 ? "Where you are now" : "How you’ve moved"}
             </h2>
             {state.scans.length === 1 && (
-              <p className="mt-1 text-[10px] text-on-canvas-muted">
+              <p className="mt-1 text-2xs text-on-canvas-muted">
                 One scan is a starting point, not a trend. Scan again to see movement.
               </p>
             )}
@@ -178,7 +178,7 @@ export default function Dashboard() {
               ))}
             </div>
             {anyCorrected && (
-              <p className="mt-3 text-[10px] leading-relaxed text-on-canvas-muted">
+              <p className="mt-3 text-2xs leading-relaxed text-on-canvas-muted">
                 <span className="inline-flex translate-y-[3px]"><EditedMarker /></span> marks a scan
                 that includes a value you typed in from your sheet.
               </p>
@@ -189,7 +189,7 @@ export default function Dashboard() {
           </>
         )}
 
-        <p className="mt-[44px] text-center text-[10px] text-on-canvas-muted">
+        <p className="mt-[44px] text-center text-2xs text-on-canvas-muted">
           © 2026 InForm. For educational purposes only.
         </p>
       </div>

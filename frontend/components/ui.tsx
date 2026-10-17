@@ -43,12 +43,6 @@ export function Card({
   return <Tag className={`${cardClass} ${className}`}>{children}</Tag>;
 }
 
-/** Retired: the light screens have no photos (docs/visual-redesign.md). Deleted with its callers in the clean-up step. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function PhotoBackdrop(_props: { src: string; className?: string; fade?: string }) {
-  return null;
-}
-
 /** Small pill, used for exercise types and status labels. */
 export function Tag({
   children,

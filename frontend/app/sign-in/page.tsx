@@ -3,9 +3,9 @@
 import { useEffect, useState, Suspense, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import PhoneFrame from "@/components/PhoneFrame";
-import { btn, Card, GoogleLogo, OrDivider, PasswordField, PhotoBackdrop, TextField } from "@/components/ui";
+import ScreenHeader from "@/components/ScreenHeader";
+import { btn, Card, GoogleLogo, OrDivider, PasswordField, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/AuthProvider";
 import { googleSignInStatusMessage, googleSignInUrl } from "@/lib/googleAuth";
@@ -76,22 +76,15 @@ function SignInContent() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <PhotoBackdrop src="/bg/login.jpg" className="absolute inset-0" />
+      <div className="flex min-h-full flex-col px-5 pb-8 pt-6">
+        <ScreenHeader
+          backHref={redirectParam || "/"}
+          title="Sign in"
+          subtitle={isSavingScan ? "Sign in to save your scan to your history." : undefined}
+        />
 
-      <div className="sign-in-layout relative z-10">
-        <BackButton href={redirectParam || "/"} screenAligned />
-
-        <h1 className="sign-in-title text-center font-bold tracking-[0.02em] text-on-canvas">
-          Login
-        </h1>
-        {isSavingScan && (
-          <p className="mt-1 text-center text-[12px] font-medium text-brand-strong">
-            Sign in to save your scan to your history
-          </p>
-        )}
-
-        <Card className="sign-in-card">
-          <form noValidate onSubmit={handleLogIn} className="sign-in-form">
+        <Card className="mt-6 p-5">
+          <form noValidate onSubmit={handleLogIn} className="grid gap-4">
             <TextField
               label="Email Address"
               icon="email"
@@ -125,19 +118,19 @@ function SignInContent() {
                 <button
                   type="button"
                   onClick={() => setNotice(RESET_UNAVAILABLE)}
-                  className="sign-in-forgot underline"
+                  className="mt-1 inline-flex min-h-tap items-center text-xs text-ink-muted underline underline-offset-2 hover:text-brand-strong"
                 >
-                  Forgot Password?
+                  Forgot password?
                 </button>
               }
             />
             <button
               type="submit"
               disabled={submitting}
-              className={`${btn.primary} sign-in-submit`}
+              className={`${btn.primary} mt-2`}
               aria-busy={submitting}
             >
-              {submitting ? "Signing in…" : "Log In"}
+              {submitting ? "Signing in…" : "Sign in"}
             </button>
           </form>
 
@@ -145,13 +138,13 @@ function SignInContent() {
             <p
               role="status"
               aria-live="polite"
-              className="sign-in-notice mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-center text-brand-strong"
+              className="mt-3 rounded-control bg-brand-soft px-3 py-2 text-center text-xs text-brand-strong"
             >
               {notice}
             </p>
           )}
 
-          <div className="sign-in-divider text-black">
+          <div className="my-5 text-ink-muted">
             <OrDivider />
           </div>
 
@@ -166,24 +159,21 @@ function SignInContent() {
               event.preventDefault();
               window.location.assign(googleSignInUrl(next));
             }}
-            className={`${btn.secondary} sign-in-google font-medium`}
+            className={btn.secondary}
           >
             <GoogleLogo />
             Continue with Google
           </a>
 
-          <Link
-            href={redirectParam || "/upload"}
-            className={`${btn.soft} sign-in-guest`}
-          >
-            {redirectParam ? "Return to your scan" : "Continue as a Guest"}
+          <Link href={redirectParam || "/upload"} className={`${btn.soft} mt-3`}>
+            {redirectParam ? "Return to your scan" : "Continue as a guest"}
           </Link>
         </Card>
 
-        <p className="sign-in-footer text-center font-bold tracking-[0.02em] text-on-canvas">
+        <p className="mt-auto pt-6 text-center text-sm text-ink">
           Need an account?{" "}
-          <Link href={signUpHref} className="underline">
-            Sign Up
+          <Link href={signUpHref} className="inline-flex min-h-tap items-center font-semibold text-brand-strong underline underline-offset-2">
+            Sign up
           </Link>
         </p>
       </div>

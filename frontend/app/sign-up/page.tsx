@@ -3,8 +3,8 @@
 import { useEffect, useState, Suspense, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import PhoneFrame from "@/components/PhoneFrame";
+import ScreenHeader from "@/components/ScreenHeader";
 import {
   btn,
   Card,
@@ -12,7 +12,6 @@ import {
   OptionCards,
   OrDivider,
   PasswordField,
-  PhotoBackdrop,
   RadioGroup,
   SelectField,
   TextField,
@@ -150,35 +149,25 @@ function SignUpContent() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <PhotoBackdrop
-        src="/bg/signup.jpg"
-        className="sticky top-0 -mb-[100dvh] h-[100dvh]"
-      />
-
-      <div className="relative z-10 px-[30px] pb-[40px] pt-[48px]">
-        {step === "account" ? (
-          <BackButton href={signInHref} className="sticky top-[48px] z-20" />
-        ) : (
-          <BackButton
-            onClick={() => setStep("account")}
-            label="Back to account details"
-            className="sticky top-[48px] z-20"
-          />
-        )}
-
-        <h1 className="mt-[72px] text-center text-[40px] font-bold tracking-[0.02em] text-on-canvas">
-          {step === "account" ? "Sign Up" : "About You"}
-        </h1>
-        {isSavingScan && step === "account" && (
-          <p className="mt-1 text-center text-[12px] font-medium text-brand-strong">
-            Create an account to save your scan and track your progress
-          </p>
-        )}
+      <div className="px-5 pb-8 pt-6">
+        <ScreenHeader
+          title={step === "account" ? "Sign up" : "About you"}
+          subtitle={
+            step === "account"
+              ? isSavingScan
+                ? "Create an account to save your scan and track your progress."
+                : undefined
+              : "Used to work out your calorie target and exercises."
+          }
+          {...(step === "account"
+            ? { backHref: signInHref }
+            : { onBack: () => setStep("account"), backLabel: "Back to account details" })}
+        />
         <p className="sr-only" aria-live="polite">
           Step {step === "account" ? 1 : 2} of 2
         </p>
 
-        <Card className="mt-[36px] p-[30px]">
+        <Card className="mt-6 p-5">
           {step === "account" ? (
             <>
               <a
@@ -195,10 +184,10 @@ function SignUpContent() {
                 <GoogleLogo />
                 Continue with Google
               </a>
-              <div className="my-[24px] text-black">
+              <div className="my-5 text-ink-muted">
                 <OrDivider />
               </div>
-              <form noValidate onSubmit={handleNext} className="space-y-[15px]">
+              <form noValidate onSubmit={handleNext} className="space-y-4">
                 <TextField
                   label="Email Address"
                   icon="email"
@@ -234,13 +223,13 @@ function SignUpContent() {
                     clear("confirmPassword");
                   }}
                 />
-                <button type="submit" className={`${btn.primary} !mt-[40px]`}>
+                <button type="submit" className={`${btn.primary} !mt-6`}>
                   Next
                 </button>
               </form>
             </>
           ) : (
-            <form noValidate onSubmit={handleSignUp} className="space-y-[15px]">
+            <form noValidate onSubmit={handleSignUp} className="space-y-4">
               <TextField
                 label="Name"
                 icon="person"
@@ -279,11 +268,10 @@ function SignUpContent() {
                 options={ACTIVITY_OPTIONS}
               />
               <OptionCards label="Goals" name="goal" value={goal} onChange={setGoal} options={GOAL_OPTIONS} />
-              <p className="text-[10px] leading-relaxed text-black/60">
-                These details are used to work out your calorie target and pick your exercises.
+              <p className="text-xs text-ink-muted">
                 They&apos;re saved so your next scan starts filled in.
               </p>
-              <button type="submit" disabled={submitting} className={`${btn.primary} !mt-[30px]`}>
+              <button type="submit" disabled={submitting} className={`${btn.primary} !mt-6`}>
                 {submitting ? "Creating account…" : "Sign Up"}
               </button>
             </form>
@@ -292,7 +280,7 @@ function SignUpContent() {
           {notice && (
             <p
               role="status"
-              className="mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-center text-[11px] text-brand-strong"
+              className="mt-3 rounded-control bg-brand-soft px-3 py-2 text-center text-xs text-brand-strong"
             >
               {notice}
             </p>
@@ -300,10 +288,10 @@ function SignUpContent() {
         </Card>
 
         {step === "account" && (
-          <p className="mt-[26px] text-center text-[14px] font-bold tracking-[0.02em] text-on-canvas">
+          <p className="mt-6 text-center text-sm text-ink">
             Already have an account?{" "}
-            <Link href={signInHref} className="underline">
-              Log In
+            <Link href={signInHref} className="inline-flex min-h-tap items-center font-semibold text-brand-strong underline underline-offset-2">
+              Sign in
             </Link>
           </p>
         )}

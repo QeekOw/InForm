@@ -49,25 +49,25 @@ export default function ResultSummary() {
       </div>
 
       {!loaded ? (
-        <div className="mx-[24px] mt-[24px] flex h-[120px] items-center justify-center rounded-[15px] bg-surface-muted">
+        <div className="mx-[24px] mt-[24px] flex h-[120px] items-center justify-center rounded-card bg-surface-muted">
           <p className="text-[12px] text-on-canvas-muted">Loading…</p>
         </div>
       ) : narrative ? (
         <>
-          <section className="mx-[24px] mb-8 mt-[24px] rounded-[15px] border-l-4 border-brand bg-surface-muted p-[18px] text-on-canvas">
+          <section className="mx-[24px] mb-8 mt-[24px] rounded-card border-l-4 border-brand bg-surface-muted p-[18px] text-on-canvas">
             <NarrativeProvenance source={narrative.source} />
             <div className="mt-4 space-y-2 font-serif text-[14px] leading-relaxed">
               <NarrativeText text={narrative.text} />
             </div>
           </section>
 
-          <p className="mx-[24px] mb-10 text-[10px] leading-relaxed text-on-canvas-muted">
+          <p className="mx-[24px] mb-10 text-2xs leading-relaxed text-on-canvas-muted">
             General fitness information, not medical advice. Your targets come from published
             formulas applied to your measurements, and take no account of any medical condition.
           </p>
         </>
       ) : (
-        <div className="mx-[24px] mt-[24px] rounded-[15px] bg-white p-[25px] text-center text-black">
+        <div className="mx-[24px] mt-[24px] rounded-card bg-surface p-[25px] text-center text-ink">
           <p className="text-[13px] font-bold">Nothing to show yet</p>
           <p className="mt-2 text-[12px] text-zinc-600">
             The written plan is put together alongside your results, so it needs a plan to exist

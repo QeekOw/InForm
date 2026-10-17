@@ -78,7 +78,7 @@ export default function ScanDetailPage() {
         {state.status === "ready" && (
           <>
             <section className={`${cardClass} p-[20px]`}>
-              <h2 className="text-[10px] font-bold">Reading, as used for this plan</h2>
+              <h2 className="text-2xs font-bold">Reading, as used for this plan</h2>
               <dl className="mt-[10px] text-[11px]">
                 {READING_ROWS.map((row) => {
                   const short = row.key.replace("segmental_lean.", "");
@@ -87,15 +87,15 @@ export default function ScanDetailPage() {
                   const edited = corrected.has(row.key) || corrected.has(short);
                   const checked = !edited && (confirmed.has(row.key) || confirmed.has(short));
                   return (
-                    <div key={row.label} className="flex items-baseline justify-between gap-2 border-b border-black/5 py-[3px] last:border-0">
+                    <div key={row.label} className="flex items-baseline justify-between gap-2 border-b border-line py-[3px] last:border-0">
                       <dt className="flex items-center gap-1.5">
-                        <span className="text-black/75">{row.label}</span>
+                        <span className="text-ink-muted">{row.label}</span>
                         {edited && <EditedMarker />}
                         {checked && <CheckedMarker />}
                       </dt>
                       <dd className="whitespace-nowrap font-bold">
                         {row.value(state.scan.effective_inbody) ?? "—"}
-                        <span className="ml-[2px] text-[8px] font-medium opacity-60">{row.unit}</span>
+                        <span className="ml-[2px] text-2xs font-medium opacity-60">{row.unit}</span>
                       </dd>
                     </div>
                   );
@@ -105,18 +105,18 @@ export default function ScanDetailPage() {
 
             <div className="grid grid-cols-2 gap-[15px]">
               <div className={`${cardClass} p-[20px] text-center`}>
-                <p className="text-[10px] font-bold">Daily Energy Target</p>
+                <p className="text-2xs font-bold">Daily Energy Target</p>
                 <p className="mt-[8px] text-[24px] font-bold leading-none text-brand-strong">
                   {fmt(state.scan.nutrition.target_calories_kcal)}
                 </p>
-                <p className="mt-[2px] text-[8px] text-black/60">kilocalories / day</p>
-                <p className="mt-[10px] text-[8px] text-black/70">
+                <p className="mt-[2px] text-2xs text-ink-muted">kilocalories / day</p>
+                <p className="mt-[10px] text-2xs text-ink-muted">
                   BMR {fmt(state.scan.nutrition.bmr_kcal)} · TDEE {fmt(state.scan.nutrition.tdee_kcal)} kcal
                 </p>
               </div>
               <div className={`${cardClass} p-[20px]`}>
-                <p className="text-[10px] font-bold">Macros</p>
-                <dl className="mt-[10px] space-y-[6px] text-[9px]">
+                <p className="text-2xs font-bold">Macros</p>
+                <dl className="mt-[10px] space-y-[6px] text-2xs">
                   {(
                     [
                       ["Protein", state.scan.nutrition.protein_g],
@@ -137,7 +137,7 @@ export default function ScanDetailPage() {
             </div>
 
             <section className={`${cardClass} p-[20px]`}>
-              <h2 className="text-[10px] font-bold">Left / Right Balance</h2>
+              <h2 className="text-2xs font-bold">Left / Right Balance</h2>
               {state.scan.exercises.detected_imbalances.length === 0 ? (
                 <p className="mt-[8px] text-[11px] text-brand-strong">
                   Your left and right sides were within 5% of each other at this scan.
@@ -152,17 +152,17 @@ export default function ScanDetailPage() {
             </section>
 
             <section className={`${cardClass} p-[20px]`}>
-              <h2 className="text-[10px] font-bold">Recommended Workout</h2>
+              <h2 className="text-2xs font-bold">Recommended Workout</h2>
               <ul className="mt-[12px] space-y-[8px]">
                 {state.scan.exercises.exercises.map((ex) => (
                   <li key={ex.name} className="rounded-[8px] border border-line px-[15px] py-[9px]">
                     <p className="flex flex-wrap items-center gap-[8px] text-[12px] font-bold">
                       {ex.name}
-                      <span className="rounded-[4px] bg-brand-soft px-[5px] py-[2px] text-[8px] font-bold text-brand-strong">
+                      <span className="rounded-[4px] bg-brand-soft px-[5px] py-[2px] text-2xs font-bold text-brand-strong">
                         {MOVEMENT_TYPES[ex.movement_type]}
                       </span>
                     </p>
-                    <p className="text-[10px] text-black/70">
+                    <p className="text-2xs text-ink-muted">
                       Target: {ex.target}
                       {ex.equipment ? ` (${ex.equipment})` : ""}
                     </p>
@@ -172,7 +172,7 @@ export default function ScanDetailPage() {
             </section>
 
             {/* A saved Scan froze whether the AI wrote this or it's the plain fallback. */}
-            <section className="rounded-[15px] border-l-4 border-brand bg-surface-muted p-[20px] text-on-canvas">
+            <section className="rounded-card border-l-4 border-brand bg-surface-muted p-[20px] text-on-canvas">
               <NarrativeProvenance source={state.scan.narrative_source} />
               <div className="mt-3 space-y-2 text-[12px] leading-relaxed text-on-canvas">
                 <NarrativeText text={state.scan.narrative_text} />

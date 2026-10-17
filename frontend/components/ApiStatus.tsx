@@ -33,7 +33,7 @@ export default function ApiStatus() {
   const config = STATUS_CONFIG[status];
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-full bg-black/30 px-3 py-1 text-xs text-on-canvas backdrop-blur-sm">
+    <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-muted">
       <span className={`size-1.5 rounded-full ${config.dotColor}`} />
       {config.label}
     </div>

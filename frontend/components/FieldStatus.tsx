@@ -72,7 +72,7 @@ export function FlagMarker({
         <span
           id={bubbleId}
           role="status"
-          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-brand bg-brand/95 px-[11px] py-[8px] text-left text-[10px] font-medium leading-[1.4] text-on-brand shadow-lg ${
+          className={`absolute top-[22px] z-20 w-[196px] rounded-[9px] border-2 border-brand bg-brand/95 px-[11px] py-[8px] text-left text-2xs font-medium leading-[1.4] text-on-brand shadow-lg ${
             align === "right" ? "right-[-6px]" : "left-[-6px]"
           }`}
         >
@@ -114,7 +114,7 @@ export function EditedMarker() {
 export function MarkerLegend({ edited, checked }: { edited: boolean; checked: boolean }) {
   if (!edited && !checked) return null;
   return (
-    <p className="mt-[14px] flex flex-wrap items-center gap-x-[14px] gap-y-1 text-[10px] text-on-canvas/70">
+    <p className="mt-[14px] flex flex-wrap items-center gap-x-[14px] gap-y-1 text-2xs text-on-canvas/70">
       {edited && (
         <span className="flex items-center gap-[6px]">
           <EditedMarker /> Edited by you
@@ -139,7 +139,7 @@ export function NoteBubble({ id, children }: { id?: string; children: React.Reac
     <p
       id={id}
       role="alert"
-      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-brand bg-brand/9 px-[11px] py-[8px] text-[10px] font-medium leading-[1.4] text-ink"
+      className="relative ml-auto mt-[8px] w-[196px] max-w-full rounded-[9px] border-2 border-brand bg-brand/9 px-[11px] py-[8px] text-2xs font-medium leading-[1.4] text-ink"
     >
       {/* tail pointing up at the value */}
       <span

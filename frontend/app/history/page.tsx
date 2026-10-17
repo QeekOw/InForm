@@ -56,14 +56,14 @@ export default function History() {
         {state.status === "error" && (
           <div role="alert" className={`${cardClass} p-[18px] text-center text-[12px]`}>
             <p className="font-bold text-rose-700">Couldn&apos;t load your history</p>
-            <p className="mt-1 text-black/70">{state.message}</p>
+            <p className="mt-1 text-ink-muted">{state.message}</p>
           </div>
         )}
 
         {state.status === "ready" && state.scans.length === 0 && (
           <div className={`${cardClass} p-[24px] text-center`}>
             <p className="text-[14px] font-bold">No scans yet</p>
-            <p className="mt-2 text-[12px] text-black/70">
+            <p className="mt-2 text-[12px] text-ink-muted">
               Take your first scan to start tracking your body composition over time.
             </p>
             <Link href="/upload" className={`${btn.primary} mt-4`}>
@@ -83,12 +83,12 @@ export default function History() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[12px] font-bold">{formatDate(scan.created_at)}</p>
                     {scan.has_corrections && (
-                      <span className="flex items-center gap-[5px] text-[9px] text-black/60">
+                      <span className="flex items-center gap-[5px] text-2xs text-ink-muted">
                         <EditedMarker /> Includes edited values
                       </span>
                     )}
                   </div>
-                  <div className="my-[10px] h-px bg-black/15" />
+                  <div className="my-[10px] h-px bg-line" />
                   <dl className="grid grid-cols-4 gap-1 text-center">
                     {(
                       [
@@ -99,7 +99,7 @@ export default function History() {
                       ] as const
                     ).map(([value, label]) => (
                       <div key={label} className="flex flex-col-reverse">
-                        <dt className="text-[8px] text-black/60">{label}</dt>
+                        <dt className="text-2xs text-ink-muted">{label}</dt>
                         <dd className="text-[16px] font-bold text-brand-strong">{value}</dd>
                       </div>
                     ))}

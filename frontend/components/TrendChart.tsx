@@ -69,7 +69,7 @@ export default function TrendChart({
   // (Requirement 6.3).
   if (points.length === 1) {
     return (
-      <div className="rounded-[15px] bg-gradient-to-b from-surface to-surface-muted p-[20px] text-black shadow-card">
+      <div className="rounded-card bg-gradient-to-b from-surface to-surface-muted p-[20px] text-ink shadow-card">
         <div className="flex items-baseline justify-between">
           <p className="text-[12px] font-bold">{title}</p>
           {latest.corrected && (
@@ -80,7 +80,7 @@ export default function TrendChart({
           {latest.value.toFixed(decimals)}
           {unit && <span className="ml-1 text-[12px] font-medium opacity-60">{unit}</span>}
         </p>
-        <p className="mt-0.5 text-[10px] opacity-60">
+        <p className="mt-0.5 text-2xs opacity-60">
           As of {latest.label}. A second scan will start a trend line here.
         </p>
       </div>
@@ -88,15 +88,15 @@ export default function TrendChart({
   }
 
   return (
-    <div className="rounded-[15px] bg-gradient-to-b from-surface to-surface-muted p-[20px] text-black shadow-card">
+    <div className="rounded-card bg-gradient-to-b from-surface to-surface-muted p-[20px] text-ink shadow-card">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[12px] font-bold">{title}</p>
         <p className="text-[24px] font-bold leading-none text-brand">
           {latest.value.toFixed(decimals)}
-          {unit && <span className="ml-0.5 text-[10px] font-medium text-black/60">{unit}</span>}
+          {unit && <span className="ml-0.5 text-2xs font-medium text-ink-muted">{unit}</span>}
         </p>
       </div>
-      {change && <p className="mt-0.5 text-[10px] opacity-60">{change}</p>}
+      {change && <p className="mt-0.5 text-2xs opacity-60">{change}</p>}
 
       <div className="mt-2 h-[120px] w-full">
         <ResponsiveContainer width="100%" height="100%">

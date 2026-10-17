@@ -226,7 +226,7 @@ export default function AccountSettings() {
                   ] as const
                 ).map(([label, value]) => (
                   <div key={label} className="min-w-0">
-                    <dt className="text-[10px] text-black/70">{label}</dt>
+                    <dt className="text-2xs text-ink-muted">{label}</dt>
                     <dd className="mt-[5px] break-words text-[14px] font-bold">{value}</dd>
                   </div>
                 ))}
@@ -265,7 +265,7 @@ export default function AccountSettings() {
                 type="button"
                 onClick={leaveEdit}
                 aria-label="Back to profile"
-                className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-black shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <Icon name="arrowLeft" size={16} />
                 <span aria-hidden="true">Back</span>
@@ -329,7 +329,7 @@ export default function AccountSettings() {
                 options={ACTIVITY_OPTIONS}
               />
               <OptionCards label="Goals" name="goal" value={draft.goal} onChange={(v) => set("goal", v)} options={GOAL_OPTIONS} />
-              <p className="text-[10px] leading-relaxed text-black/60">
+              <p className="text-2xs leading-relaxed text-ink-muted">
                 Changes apply to your next scan. Scans you&apos;ve already saved keep the details
                 they were made with.
               </p>
