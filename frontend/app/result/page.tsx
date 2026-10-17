@@ -449,7 +449,7 @@ function ResultContent() {
             </p>
             <p className="mt-1 whitespace-pre-wrap text-black/70">{state.message}</p>
             {state.kind === "validation" ? (
-              <Link href="/preview/edit" className={`${btn.primary} mt-3`}>
+              <Link href="/preview" className={`${btn.primary} mt-3`}>
                 Check the values
               </Link>
             ) : (

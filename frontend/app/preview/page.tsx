@@ -3,123 +3,170 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import Icon from "@/components/Icon";
+import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
-import { CheckedMarker, EditedMarker, FlagMarker, MarkerLegend } from "@/components/FieldStatus";
-import { btn, cardClass, Modal } from "@/components/ui";
+import ScreenHeader from "@/components/ScreenHeader";
+import ValueRow, { type ValueStatus } from "@/components/ValueRow";
+import { btn, Modal, Tag } from "@/components/ui";
 import { API_URL } from "@/lib/config";
-import { getFieldLabel, getUnresolvedFlagged, normalizeFieldKey } from "@/lib/corrections";
+import {
+  confirmBlocker,
+  FIELD_CONSTRAINTS,
+  getFieldLabel,
+  getUnresolvedFlagged,
+  normalizeFieldKey,
+  parseAndValidateFieldInput,
+  updateFieldCorrection,
+  validateFieldValue,
+} from "@/lib/corrections";
 import { confirmReading } from "@/lib/flow";
 import {
   BMR_FIELD,
   BODY_COMPOSITION_FIELDS,
   DEFAULT_READING,
   SEGMENTAL_LEAN_COLUMNS,
+  blankRequiredFields,
+  type InBodyDraft,
   type InBodyPayload,
   type SampleExtraction,
+  type ScalarInBodyField,
+  type SegmentalLeanField,
 } from "@/lib/inbody";
-import { loadJSON, SESSION_KEYS } from "@/lib/session";
+import { loadJSON, saveJSON, SESSION_KEYS } from "@/lib/session";
 
-type RowStatus = "unread" | "flagged" | "confirmed" | "corrected" | null;
+type Corrections = Record<string, { value: number; unit?: string }>;
 
-const UNREAD_MESSAGE = "We couldn't read this number. Tap Edit and type it in from your InBody report.";
-
-function statusOf(opts: {
-  isUnread: boolean;
-  isFlagged: boolean;
-  isCorrected: boolean;
-  isConfirmed: boolean;
-}): RowStatus {
-  if (opts.isCorrected) return "corrected";
-  if (opts.isUnread) return "unread";
-  if (opts.isFlagged && !opts.isConfirmed) return "flagged";
-  if (opts.isFlagged && opts.isConfirmed) return "confirmed";
-  return null;
-}
-
-/**
- * One extracted value on the dark review screen, labelled with how much to
- * trust it. Read-only: a single Edit action deals with every flagged and unread
- * value at once (the fail-closed gate is satisfied by one submit there).
- */
-/** Figma "Preview Result" row: label left, value right, and only a green
- * status circle between them when something about the value is notable. */
-function Row({
-  label,
-  value,
-  unit,
-  status,
-  align = "right",
-}: {
+type Field = {
+  key: ScalarInBodyField | SegmentalLeanField;
+  normKey: string;
   label: string;
-  value: string | number | null;
   unit: string;
-  status: RowStatus;
-  align?: "left" | "right";
-}) {
-  const marker =
-    status === "unread" ? (
-      <FlagMarker label={label} message={UNREAD_MESSAGE} align={align} />
-    ) : status === "flagged" ? (
-      <FlagMarker label={label} align={align} />
-    ) : status === "confirmed" ? (
-      <CheckedMarker />
-    ) : status === "corrected" ? (
-      <EditedMarker />
-    ) : null;
+  /** Visceral Fat Level is the one optional field (ADR-0004). */
+  optional: boolean;
+  format?: (value: number) => string;
+};
 
+const SECTIONS: { title: string; fields: Field[] }[] = [
+  {
+    title: "Body composition",
+    fields: [...BODY_COMPOSITION_FIELDS, BMR_FIELD].map((f) => ({
+      key: f.key,
+      normKey: f.key,
+      label: f.label,
+      unit: f.key === "visceral_fat_level" ? "level" : f.unit,
+      optional: f.key === "visceral_fat_level",
+      format: f.formatValue,
+    })),
+  },
+  {
+    title: "Segmental lean",
+    fields: SEGMENTAL_LEAN_COLUMNS.flat().map((f) => ({
+      key: f.key,
+      normKey: normalizeFieldKey(f.key),
+      label: f.label,
+      unit: f.unit,
+      optional: false,
+    })),
+  },
+];
+const ALL_FIELDS = SECTIONS.flatMap((s) => s.fields);
+
+const isSegment = (f: Field) => f.normKey !== f.key;
+const valueOf = (draft: InBodyDraft, f: Field): number | null =>
+  (isSegment(f) ? draft.segmental_lean[f.key as SegmentalLeanField] : draft[f.key as ScalarInBodyField]) ?? null;
+const withValue = (draft: InBodyDraft, f: Field, value: number | null): InBodyDraft =>
+  isSegment(f)
+    ? { ...draft, segmental_lean: { ...draft.segmental_lean, [f.key]: value } }
+    : { ...draft, [f.key]: value };
+
+const inputId = (normKey: string) => `field-${normKey.replace(/\./g, "-")}`;
+
+/** The in-place input. Keeps what was typed until it parses, so "7" on the way to "70" isn't rewritten. */
+function ValueInput({
+  field,
+  value,
+  invalid,
+  describedBy,
+  onChange,
+}: {
+  field: Field;
+  value: number | null;
+  invalid: boolean;
+  describedBy?: string;
+  onChange: (value: number | null, unit?: string, error?: string | null) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
   return (
-    <div className="flex h-[24px] items-center gap-[8px] text-[12px]">
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="flex w-[16px] shrink-0 justify-center">{marker}</span>
-      <span className="flex w-[64px] shrink-0 items-baseline justify-end gap-[3px] font-bold">
-        {value ?? "â€”"}
-        {value != null && unit && <span className="text-[8px] font-medium">{unit}</span>}
-      </span>
-    </div>
+    <span
+      className={`flex h-tap w-24 items-center gap-1 rounded-control border bg-field px-2 text-ink focus-within:ring-2 focus-within:ring-brand-bright ${
+        invalid ? "border-danger" : "border-line"
+      }`}
+    >
+      <input
+        id={inputId(field.normKey)}
+        type="text"
+        inputMode="decimal"
+        value={typed ?? (value != null ? String(value) : "")}
+        placeholder="—"
+        aria-label={field.label}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
+        onChange={(e) => {
+          setTyped(e.target.value);
+          const r = parseAndValidateFieldInput(field.key, e.target.value);
+          onChange(r.value, r.unit, r.error);
+        }}
+        onBlur={() => {
+          if (typed !== null && !parseAndValidateFieldInput(field.key, typed).error) setTyped(null);
+        }}
+        className="w-full min-w-0 bg-transparent text-right text-sm font-bold placeholder:text-ink-muted focus:outline-none"
+      />
+      <span className="shrink-0 text-2xs font-medium text-ink-muted">{field.unit}</span>
+    </span>
   );
 }
 
-/** The sheet photo across the top of the screen, faded into the background. */
-function PhotoHeader({ src, height, onView }: { src: string | null; height: number; onView?: () => void }) {
+/** The sheet photo as a strip; tapping it opens the whole photo. */
+function SheetPhoto({ src, onView }: { src: string; onView: () => void }) {
   return (
-    <div className="relative w-full overflow-hidden" style={{ height }}>
-      {src && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          alt=""
-          src={src}
-          className="size-full object-cover object-top"
-          onError={(e) => {
-            e.currentTarget.style.visibility = "hidden";
-          }}
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-[#3e3e3e]/40 to-[#3e3e3e]" />
-      <BackButton href="/upload" screenAligned />
-      {src && onView && (
-        <button
-          type="button"
-          onClick={onView}
-          aria-label="View the full sheet photo"
-          className="absolute right-[30px] top-[48px] flex size-[28px] items-center justify-center rounded-full bg-[#117d69] text-white shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <Icon name="eye" size={15} />
-        </button>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={onView}
+      aria-label="View the full sheet photo"
+      className="relative mt-5 block h-32 w-full overflow-hidden rounded-card bg-canvas-deep shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt=""
+        src={src}
+        className="size-full object-cover object-top"
+        onError={(e) => {
+          e.currentTarget.style.visibility = "hidden";
+        }}
+      />
+      <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-canvas shadow-card">
+        <Icon name="eye" size={16} />
+        View sheet
+      </span>
+    </button>
   );
 }
 
 export default function Preview() {
   const router = useRouter();
-  const [reading, setReading] = useState<InBodyPayload | null>(null);
   const [extraction, setExtraction] = useState<SampleExtraction | null>(null);
   const [sampleId, setSampleId] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
-  const [corrections, setCorrections] = useState<Record<string, unknown>>({});
+  // `original` is what was read (unread values blank); `draft` is that plus the person's corrections.
+  const [original, setOriginal] = useState<InBodyDraft | null>(null);
+  const [draft, setDraft] = useState<InBodyDraft | null>(null);
+  const [corrections, setCorrections] = useState<Corrections>({});
   const [confirmedFields, setConfirmedFields] = useState<Set<string>>(new Set());
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({});
+  // Rows showing an input. Flagged and unread values start here; once open, a row stays open.
+  const [editing, setEditing] = useState<Set<string>>(new Set());
+  const [focusKey, setFocusKey] = useState<string | null>(null);
   const [viewingPhoto, setViewingPhoto] = useState(false);
 
   useEffect(() => {
@@ -127,29 +174,49 @@ export default function Preview() {
     const loadedExtraction = loadJSON<SampleExtraction>(SESSION_KEYS.extraction);
     const loadedSampleId = loadJSON<string>(SESSION_KEYS.sampleId);
     const storedReading = loadJSON<InBodyPayload>(SESSION_KEYS.reading);
-    const storedCorrections = loadJSON<Record<string, unknown>>(SESSION_KEYS.corrections) ?? {};
+    const storedCorrections = loadJSON<Corrections>(SESSION_KEYS.corrections) ?? {};
     const storedConfirmations = loadJSON<string[]>(SESSION_KEYS.confirmations) ?? [];
 
     /* eslint-disable react-hooks/set-state-in-effect */
     setExtraction(loadedExtraction);
     setSampleId(loadedSampleId);
-    setPhoto(
-      loadedSampleId ? `${API_URL}/samples/${loadedSampleId}/image` : loadJSON<string>(SESSION_KEYS.photo),
-    );
+    setPhoto(loadedSampleId ? `${API_URL}/samples/${loadedSampleId}/image` : loadJSON<string>(SESSION_KEYS.photo));
     setCorrections(storedCorrections);
     setConfirmedFields(new Set(storedConfirmations.map(normalizeFieldKey)));
 
-    // Hard refuse on non-InBody documents or zero-read floor cases (ADR-0008 Amendment Â§3)
+    // Hard refuse on non-InBody documents or zero-read floor cases (ADR-0008 Amendment §3)
     const isHardRefusalCase =
       loadedExtraction?.error === "not_an_inbody_sheet" ||
       (loadedExtraction?.status === "refused" && loadedExtraction?.data == null);
+    if (isHardRefusalCase) return;
 
-    if (isHardRefusalCase) setReading(null);
-    else if (storedReading) setReading(storedReading);
-    else if (loadedExtraction?.data) setReading(loadedExtraction.data);
-    else setReading(DEFAULT_READING);
+    const source = storedReading ?? loadedExtraction?.data ?? DEFAULT_READING;
+    let read = { ...source, segmental_lean: { ...source.segmental_lean } } as InBodyDraft;
+    // An unread field has no value and must not be pre-filled with a made-up one (ADR-0008).
+    const unread = new Set((loadedExtraction?.unread ?? []).map(normalizeFieldKey));
+    for (const f of ALL_FIELDS) {
+      if (unread.has(f.normKey) || valueOf(read, f) === null) read = withValue(read, f, null);
+    }
+
+    // Re-apply corrections typed on an earlier visit.
+    let withCorrections = read;
+    for (const [rawKey, corr] of Object.entries(storedCorrections)) {
+      const f = ALL_FIELDS.find((x) => x.normKey === normalizeFieldKey(rawKey));
+      const val = typeof corr === "object" && corr !== null && "value" in corr ? corr.value : Number(corr);
+      if (f && !Number.isNaN(val)) withCorrections = withValue(withCorrections, f, val);
+    }
+
+    const flagged = (loadedExtraction?.flagged ?? []).map(normalizeFieldKey);
+    setOriginal(read);
+    setDraft(withCorrections);
+    setEditing(new Set([...flagged, ...ALL_FIELDS.filter((f) => valueOf(withCorrections, f) === null).map((f) => f.normKey)]));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
+
+  // A tapped value turns into an input; move focus into it.
+  useEffect(() => {
+    if (focusKey) document.getElementById(inputId(focusKey))?.focus();
+  }, [focusKey]);
 
   // The model isn't installed on this server (ADR-0010). Checked first so a
   // server-side fact is never presented as a problem with the person's photo.
@@ -161,62 +228,15 @@ export default function Preview() {
   const isRefusedSheet =
     !isEngineUnavailable &&
     !isNotAnInBodySheet &&
-    (extraction?.status === "refused" ||
-      (reading === null && extraction !== null && extraction?.data == null));
-
-  const flaggedFields = new Set((extraction?.flagged ?? []).map(normalizeFieldKey));
-  const unreadFromExtraction = new Set((extraction?.unread ?? []).map(normalizeFieldKey));
-  const correctedFields = new Set(Object.keys(corrections).map(normalizeFieldKey));
-  const unresolvedFlagged = getUnresolvedFlagged(extraction?.flagged, corrections, confirmedFields);
-
-  const remainingUnread: string[] = [];
-  if (reading) {
-    for (const key of [
-      "weight_kg",
-      "lean_body_mass_kg",
-      "percent_body_fat",
-      "skeletal_muscle_mass_kg",
-      "basal_metabolic_rate_kcal",
-    ] as const) {
-      if (reading[key] == null) remainingUnread.push(key);
-    }
-    if (reading.segmental_lean) {
-      for (const key of ["left_arm_kg", "right_arm_kg", "left_leg_kg", "right_leg_kg", "trunk_kg"] as const) {
-        if (reading.segmental_lean[key] == null) remainingUnread.push(`segmental_lean.${key}`);
-      }
-    }
-  }
-
-  // Everything still needing a person, counted once.
-  const reviewCount = remainingUnread.length + unresolvedFlagged.length;
-  const needsReview = reviewCount > 0;
-  const isDemoReading =
-    !sampleId && reading !== null && JSON.stringify(reading) === JSON.stringify(DEFAULT_READING);
-
-  const handleConfirm = () => {
-    if (reading && !needsReview) {
-      router.push(
-        confirmReading(reading, corrections as Record<string, number>, extraction?.data, Array.from(confirmedFields)),
-      );
-    }
-  };
-
-  const status = (key: string, value: unknown) =>
-    statusOf({
-      isUnread: value == null || unreadFromExtraction.has(key),
-      isFlagged: flaggedFields.has(key),
-      isCorrected: correctedFields.has(key),
-      isConfirmed: confirmedFields.has(key),
-    });
+    (extraction?.status === "refused" || (draft === null && extraction !== null && extraction?.data == null));
 
   const photoModal = (
     <Modal open={viewingPhoto} onClose={() => setViewingPhoto(false)} title="Your sheet" widthClass="max-w-[370px]">
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="The InBody sheet these numbers were read from" src={photo} className="mt-3 w-full rounded-[8px]" />
+        <img alt="The InBody sheet these numbers were read from" src={photo} className="mt-3 w-full rounded-control" />
       )}
       <button type="button" onClick={() => setViewingPhoto(false)} className={`${btn.secondary} mt-4`}>
-        <Icon name="close" size={16} />
         Close
       </button>
     </Modal>
@@ -236,58 +256,59 @@ export default function Preview() {
         : sampleId
           ? "We couldn't read the numbers on this sheet clearly enough. Rather than guess, we'd like you to pick another one."
           : "Something went wrong while reading your InBody report. Please make sure the photo is clear, complete, and easy to read, then try again.";
+    const ownPhoto = !isEngineUnavailable && !sampleId;
 
     return (
-      <PhoneFrame bg="bg-gradient-to-b from-[#3e3e3e] to-[#222]">
-        <PhotoHeader src={photo} height={433} />
-        <div className="relative -mt-[0px] px-[30px] pb-[48px] text-[#fcfcfc]">
-          <h1 className="text-[24px] font-bold leading-tight tracking-[0.02em]">{title}</h1>
-          <p className="mt-[5px] text-[12px] leading-[1.5] text-[#fcfcfc]/90">{body}</p>
+      <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+        <div className="px-7 pb-12 pt-12 text-on-canvas">
+          <ScreenHeader title={title} backHref="/upload" />
+          <p role="alert" className="mt-2 text-sm text-on-canvas-muted">
+            {body}
+          </p>
+          {photo && <SheetPhoto src={photo} onView={() => setViewingPhoto(true)} />}
 
-          {!isEngineUnavailable && !sampleId && (
-            <div className={`${cardClass} mt-[32px] p-[16px] text-[12px]`}>
-              <p className="flex items-center gap-[7px] font-bold text-[#117d69]">
-                <Icon name="bulb" size={16} />
-                Tips for a better scan
-              </p>
-              <ul className="mt-[6px] list-disc space-y-[2px] pl-[22px] text-[11px] text-black/75">
-                <li>Make sure all text and numbers are visible</li>
-                <li>Avoid blurry or dark photos</li>
-                <li>Keep the report flat and fully inside the frame</li>
-              </ul>
+          {ownPhoto && (
+            <div className="mt-2 flex justify-center text-on-canvas-muted">
+              <InfoSheet title="Getting a good photo" label="Photo tips">
+                <ul className="list-disc space-y-1.5 pl-4">
+                  <li>Make sure all text and numbers are visible.</li>
+                  <li>Avoid blurry or dark photos.</li>
+                  <li>Keep the report flat and fully inside the frame.</li>
+                </ul>
+              </InfoSheet>
             </div>
           )}
 
-          <div className="mt-[42px] space-y-[15px]">
-            {!isEngineUnavailable && !sampleId && (
-              <div className="flex gap-[15px]">
-                <Link href="/upload/capture" className={`${btn.light} text-black`}>
-                  <Icon name="camera" size={16} className="text-[#117d69]" />
+          <div className="mt-6 space-y-3">
+            {ownPhoto && (
+              <div className="flex gap-3">
+                <Link href="/upload/capture" className={btn.light}>
+                  <Icon name="camera" size={16} />
                   Retake
                 </Link>
-                <Link href="/upload" className={`${btn.light} text-black`}>
-                  <Icon name="image" size={16} className="text-[#117d69]" />
-                  Open Files
+                <Link href="/upload" className={btn.light}>
+                  <Icon name="image" size={16} />
+                  Open files
                 </Link>
               </div>
             )}
             <Link href="/upload" className={btn.primary}>
-              {isEngineUnavailable ? "Use a sample sheet instead" : sampleId ? "Choose another sheet" : "Try Again"}
+              {isEngineUnavailable ? "Use a sample sheet instead" : sampleId ? "Choose another sheet" : "Try again"}
               <Icon name="arrowRight" size={16} />
             </Link>
           </div>
         </div>
+        {photoModal}
       </PhoneFrame>
     );
   }
 
-  if (!reading || !reading.segmental_lean) {
+  if (!draft || !original) {
     return (
-      <PhoneFrame bg="bg-gradient-to-b from-[#3e3e3e] to-[#222]">
-        <PhotoHeader src={null} height={175} />
-        <div className="px-[30px] text-center text-[#fcfcfc]">
-          <p className="text-[13px]">No InBody reading to show.</p>
-          <Link href="/upload" className={`${btn.primary} mt-4`}>
+      <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+        <div className="px-7 pb-12 pt-12 text-on-canvas">
+          <ScreenHeader title="No reading to show" backHref="/upload" />
+          <Link href="/upload" className={`${btn.primary} mt-6`}>
             Pick a sheet
           </Link>
         </div>
@@ -295,102 +316,204 @@ export default function Preview() {
     );
   }
 
-  // --- Review -----------------------------------------------------------------
-  return (
-    <PhoneFrame bg="bg-gradient-to-b from-[#3e3e3e] to-[#222]">
-      <PhotoHeader src={photo} height={275} onView={() => setViewingPhoto(true)} />
+  // --- Review and edit in place ----------------------------------------------
+  const flaggedFields = new Set((extraction?.flagged ?? []).map(normalizeFieldKey));
+  const correctedFields = new Set(Object.keys(corrections).map(normalizeFieldKey));
+  const unresolvedFlagged = getUnresolvedFlagged(extraction?.flagged, corrections, confirmedFields);
+  // Flagged values the person checked and left as read.
+  const checkedFields = [...confirmedFields].filter((k) => flaggedFields.has(k) && !correctedFields.has(k));
 
-      <div className="relative -mt-[90px] px-[30px] pb-[48px] text-[#fcfcfc]">
-        <h1 className="text-[24px] font-bold tracking-[0.02em]">Report scanned successfully</h1>
-        <p className="mt-[5px] text-[12px] leading-[1.5] text-[#fcfcfc]/90">
-          Please review the extracted information below and make sure all details are correct
-          before continuing.
-        </p>
+  // Why a value can't be accepted yet, if any. Ranges as on the old Edit screen.
+  const problemFor = (f: Field): string | null => {
+    const value = valueOf(draft, f);
+    const typed = fieldErrors[f.normKey];
+    if (typed) return typed;
+    const range = value !== null ? validateFieldValue(f.normKey, value) : null;
+    if (range) return range;
+    if (
+      f.normKey === "lean_body_mass_kg" &&
+      draft.weight_kg != null &&
+      draft.lean_body_mass_kg != null &&
+      draft.lean_body_mass_kg > draft.weight_kg
+    ) {
+      return "Lean Body Mass can't be more than your Weight. Check both against your report.";
+    }
+    return null;
+  };
+
+  // The fail-closed gate (issue #39, ADR-0008): a blank, invalid, or flagged
+  // and unchecked value blocks the plan outright.
+  const blocker = confirmBlocker(
+    blankRequiredFields(draft),
+    ALL_FIELDS.filter((f) => problemFor(f) !== null).map((f) => f.label),
+    unresolvedFlagged.map(getFieldLabel),
+  );
+  const isDemoReading = !sampleId && JSON.stringify(draft) === JSON.stringify(DEFAULT_READING);
+
+  const updateField = (f: Field, value: number | null, unit?: string, error?: string | null) => {
+    setDraft((d) => d && withValue(d, f, value));
+    setFieldErrors((p) => ({ ...p, [f.normKey]: error ?? null }));
+    setEditing((p) => new Set(p).add(f.normKey));
+    // A typed value that differs from the read one is a correction, recorded alongside it, never merged.
+    const next = updateFieldCorrection(
+      corrections,
+      f.key,
+      value,
+      valueOf(original, f),
+      unit ?? FIELD_CONSTRAINTS[f.normKey]?.unit,
+    );
+    setCorrections(next);
+    saveJSON(SESSION_KEYS.corrections, next);
+  };
+
+  const confirmAsRead = (normKey: string) => {
+    const next = new Set(confirmedFields).add(normKey);
+    setConfirmedFields(next);
+    saveJSON(SESSION_KEYS.confirmations, [...next]);
+  };
+
+  const handleConfirm = () => {
+    if (blocker) return;
+    router.push(confirmReading(draft as InBodyPayload, corrections, extraction?.data, checkedFields));
+  };
+
+  const renderRow = (f: Field) => {
+    const value = valueOf(draft, f);
+    const problem = problemFor(f);
+    const status: ValueStatus | null = correctedFields.has(f.normKey)
+      ? "edited"
+      : value === null
+        ? "unread"
+        : flaggedFields.has(f.normKey)
+          ? confirmedFields.has(f.normKey)
+            ? "checked"
+            : "flagged"
+          : null;
+    const noteId = `${inputId(f.normKey)}-note`;
+    const hasNote = problem !== null || status === "flagged" || status === "unread";
+
+    return (
+      <ValueRow
+        key={f.normKey}
+        label={f.label}
+        status={status}
+        error={problem}
+        noteId={noteId}
+        note={
+          status === "flagged" ? (
+            <span className="flex items-center justify-between gap-2">
+              May be misread. Compare it with your sheet.
+              <button
+                type="button"
+                onClick={() => confirmAsRead(f.normKey)}
+                aria-label={`${f.label} matches my sheet`}
+                className="-my-1 -mr-2 min-h-tap shrink-0 rounded-control px-2 font-bold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-flag"
+              >
+                It matches
+              </button>
+            </span>
+          ) : undefined
+        }
+        value={
+          editing.has(f.normKey) || problem !== null ? (
+            <ValueInput
+              field={f}
+              value={value}
+              invalid={problem !== null}
+              describedBy={hasNote ? noteId : undefined}
+              onChange={(v, u, e) => updateField(f, v, u, e)}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setEditing((p) => new Set(p).add(f.normKey));
+                setFocusKey(f.normKey);
+              }}
+              aria-label={`Edit ${f.label}`}
+              className="-my-1.5 -mr-2 flex min-h-tap items-center gap-1.5 rounded-control px-2 hover:bg-on-canvas/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+            >
+              <span>
+                {value !== null && f.format ? f.format(value) : value}
+                {!f.format && <span className="ml-0.5 text-2xs font-medium opacity-80">{f.unit}</span>}
+              </span>
+              <Icon name="pencil" size={14} className="text-on-canvas-muted" />
+            </button>
+          )
+        }
+      />
+    );
+  };
+
+  return (
+    <PhoneFrame bg="bg-gradient-to-b from-canvas to-canvas-deep">
+      <div className="px-7 pb-12 pt-12 text-on-canvas">
+        <ScreenHeader
+          title="Check your numbers"
+          subtitle="Compare them with your sheet, then confirm."
+          backHref="/upload"
+        />
 
         {isDemoReading && (
-          <p className="mt-3 rounded-[8px] bg-white/10 px-3 py-1.5 text-[11px] text-white/80">
-            These are demo baseline values, not a reading of a sheet. Edit them before continuing.
+          <p role="status" className="mt-3 rounded-control bg-info-soft px-3 py-2 text-xs font-medium text-info">
+            These are demo values, not a reading of a sheet. Edit them before continuing.
           </p>
         )}
 
-        <h2 className="mt-[32px] text-[16px] font-bold">Body Composition</h2>
-        <div className="mt-[8px]">
-          {BODY_COMPOSITION_FIELDS.map((field) => {
-            const value = reading[field.key];
-            return (
-              <Row
-                key={field.key}
-                label={field.label}
-                value={value != null && field.formatValue ? field.formatValue(value) : value}
-                unit={field.key === "visceral_fat_level" ? "level" : field.unit}
-                status={status(field.key, value)}
-              />
-            );
-          })}
+        {photo && <SheetPhoto src={photo} onView={() => setViewingPhoto(true)} />}
+
+        {SECTIONS.map((section) => (
+          <section key={section.title} className="mt-6">
+            <h2 className="text-subheading">{section.title}</h2>
+            <dl className="mt-2">{section.fields.map(renderRow)}</dl>
+          </section>
+        ))}
+
+        {(correctedFields.size > 0 || checkedFields.length > 0) && (
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-on-canvas-muted">
+            {correctedFields.size > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Tag>Edited</Tag> by you
+              </span>
+            )}
+            {checkedFields.length > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Tag tone="sky">Checked</Tag> by you
+              </span>
+            )}
+          </p>
+        )}
+
+        <div className="mt-2 flex justify-center text-on-canvas-muted">
+          <InfoSheet title="Checking your numbers" label="What the marks mean">
+            <p>
+              A model read these numbers from your sheet. It can misread a digit, so anything it
+              wasn&apos;t sure about is marked.
+            </p>
+            <p>
+              <strong>Check</strong>: may be misread. Fix it, or tap &ldquo;It matches&rdquo; if it
+              matches your sheet. <strong>Not read</strong>: type it in from your sheet.
+            </p>
+            <p>
+              Tap any other number to change it. What you type is kept next to what was read, never
+              mixed into it.
+            </p>
+            <p>Your plan is only built once every marked number is fixed or checked.</p>
+          </InfoSheet>
         </div>
 
-        <div className="my-[24px] border-t border-dotted border-[#fcfcfc]/60" aria-hidden="true" />
-
-        <h2 className="text-[16px] font-bold">Segmental Lean Analysis</h2>
-        <div className="mt-[8px] grid grid-cols-2 gap-x-[16px]">
-          {SEGMENTAL_LEAN_COLUMNS.map((column, i) => (
-            <div key={column[0].key}>
-              {column.map((field) => {
-                const dottedKey = `segmental_lean.${field.key}`;
-                const value = reading.segmental_lean[field.key];
-                return (
-                  <Row
-                    key={field.key}
-                    label={field.label}
-                    value={value}
-                    unit={field.unit}
-                    status={status(dottedKey, value)}
-                    align={i === 0 ? "left" : "right"}
-                  />
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        <div className="my-[24px] border-t border-dotted border-[#fcfcfc]/60" aria-hidden="true" />
-
-        <div className="[&>div>span:first-child]:text-[14px] [&>div>span:first-child]:font-bold">
-          <Row
-            label={BMR_FIELD.label}
-            value={reading[BMR_FIELD.key]}
-            unit={BMR_FIELD.unit}
-            status={status(BMR_FIELD.key, reading[BMR_FIELD.key])}
-          />
-        </div>
-
-        <MarkerLegend
-          edited={correctedFields.size > 0}
-          checked={[...confirmedFields].some((k) => flaggedFields.has(k) && !correctedFields.has(k))}
-        />
-
-        {/* One action resolves every flagged and unread field on one page. */}
-        <Link href="/preview/edit" className={`${btn.light} mt-[48px] text-[#117d69]`}>
-          <Icon name="pencil" size={12} />
-          Edit
-        </Link>
-
-        {/* The fail-closed gate (issue #39, ADR-0008): a flagged or unread
-            value still blocks the plan outright. */}
         <button
           type="button"
           onClick={handleConfirm}
-          disabled={needsReview}
-          aria-describedby={needsReview ? "confirm-blocked" : undefined}
-          className={`${needsReview ? btn.secondary : btn.primary} mt-[15px]`}
+          disabled={blocker !== null}
+          aria-describedby={blocker ? "confirm-blocked" : undefined}
+          className={`${btn.primary} mt-4`}
         >
           Confirm
         </button>
-        {needsReview && (
-          <p id="confirm-blocked" className="mt-[6px] text-center text-[11px] text-[#fcfcfc]/70">
-            {remainingUnread.length > 0
-              ? `Tap Edit and fill in: ${remainingUnread.map(getFieldLabel).join(", ")}.`
-              : `Tap Edit and compare with your report: ${unresolvedFlagged.map(getFieldLabel).join(", ")}.`}
+        {blocker && (
+          <p id="confirm-blocked" className="mt-2 text-center text-xs text-on-canvas-muted">
+            {blocker}
           </p>
         )}
       </div>
