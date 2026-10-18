@@ -70,7 +70,8 @@ export default function ValueRow({
           {shownNote}
         </dd>
       ) : (
-        <dd className="w-full">
+        // Fades in when a flagged or unread row resolves, so the change reads as "settled".
+        <dd className={`w-full ${status === "checked" || status === "edited" ? "animate-fade-up" : ""}`}>
           <Source
             kind={
               status === "edited"

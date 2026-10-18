@@ -375,7 +375,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5 backdrop-blur-[2px] animate-fade-in"
       onMouseDown={(e) => {
         if (dismissible && e.target === e.currentTarget) onClose();
       }}
@@ -386,7 +386,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${cardClass} max-h-[90vh] w-full overflow-y-auto p-6 focus:outline-none ${widthClass}`}
+        className={`${cardClass} max-h-[90vh] w-full animate-pop-in overflow-y-auto p-6 focus:outline-none ${widthClass}`}
       >
         <h2 id={titleId} className="flex items-start justify-center gap-2 text-center text-heading">
           {icon}

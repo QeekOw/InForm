@@ -775,7 +775,7 @@ function Disclosure({
         </span>
         <Icon name="caretDown" size={20} className="shrink-0 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="border-t border-line px-5 pb-4">{children}</div>
+      <div className="border-t border-line px-5 pb-4 group-open:animate-fade-up">{children}</div>
     </details>
   );
 }

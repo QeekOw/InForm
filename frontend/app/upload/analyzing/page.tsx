@@ -186,8 +186,10 @@ function AnalyzingContent() {
         <Card className="mx-auto mt-6 aspect-[5/7] w-full max-w-64 p-2">
           <div className="relative size-full overflow-hidden rounded-control bg-surface-muted">
             <ReportPhoto />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" className="absolute inset-x-0 w-full animate-scan" src={imgScanLine} />
+            <div className="pointer-events-none absolute inset-0 animate-scan">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" className="w-full" src={imgScanLine} />
+            </div>
           </div>
         </Card>
 
@@ -199,8 +201,8 @@ function AnalyzingContent() {
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-brand transition-all duration-300 ease-out"
-              style={{ width: `${percent}%` }}
+              className="h-full w-full rounded-full bg-brand transition-transform duration-300 ease-out"
+              style={{ transform: `translateX(${percent - 100}%)` }}
             />
           </div>
           <p className="mt-2 text-xs tabular-nums text-ink-muted">{elapsed}s elapsed</p>

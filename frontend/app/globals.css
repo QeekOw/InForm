@@ -94,20 +94,71 @@ body {
   display: none;
 }
 
+/* Motion: transform and opacity only, 150-250ms, strong ease-out on entrances.
+   Exits are instant: closing is the person's own action and should feel immediate. */
 @keyframes scan {
-  0% {
-    top: 0;
+  0%,
+  100% {
+    transform: translateY(0);
   }
   50% {
-    top: calc(100% - 12px);
+    /* The wrapper fills the photo, so its own 100% is the photo's height. */
+    transform: translateY(calc(100% - 12px));
   }
-  100% {
-    top: 0;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 
 .animate-scan {
   animation: scan 2s ease-in-out infinite;
+}
+
+@utility animate-fade-in {
+  animation: fade-in 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@utility animate-fade-up {
+  animation: fade-up 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@utility animate-pop-in {
+  animation: pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Reduced motion keeps the fades and drops movement; the scan line stays put
+   because the progress bar already says the read is running. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .animate-scan {
+    animation: none;
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
