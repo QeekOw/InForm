@@ -121,10 +121,10 @@ export function TextField({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${inputShell} ${icon ? "pl-[41px]" : "pl-[15px]"} ${trailing ? "pr-[40px]" : "pr-[15px]"}`}
+          className={`${inputShell} ${icon ? "pl-[41px]" : "pl-[15px]"} ${trailing ? "pr-[48px]" : "pr-[15px]"}`}
         />
         {trailing && (
-          <span className="absolute right-[12px] top-1/2 flex -translate-y-1/2 items-center">
+          <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
             {trailing}
           </span>
         )}
@@ -153,7 +153,7 @@ export function PasswordField(props: Omit<InputProps, "type"> & {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? `Hide ${props.label.toLowerCase()}` : `Show ${props.label.toLowerCase()}`}
           aria-pressed={visible}
-          className="grid size-9 place-items-center rounded text-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="grid size-tap place-items-center rounded-full text-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Icon name={visible ? "eyeOff" : "eye"} size={16} />
         </button>

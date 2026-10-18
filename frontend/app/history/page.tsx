@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import PhoneFrame from "@/components/PhoneFrame";
+import ScreenHeader from "@/components/ScreenHeader";
 import { EditedMarker } from "@/components/FieldStatus";
 import { btn, cardClass } from "@/components/ui";
 import { useAuth } from "@/lib/AuthProvider";
@@ -41,12 +41,9 @@ export default function History() {
 
   return (
     <PhoneFrame bg="bg-canvas">
-      <header className="flex h-[120px] items-start justify-between px-[30px] pt-[48px]">
-        <BackButton href="/dashboard" label="Back to dashboard" />
-        <h1 className="text-[24px] font-bold tracking-[0.02em] text-on-canvas">History</h1>
-      </header>
+      <ScreenHeader className="px-[30px] pt-[40px]" backHref="/dashboard" backLabel="Back to dashboard" title="History" />
 
-      <div className="px-[30px] pb-[40px] pt-[30px]">
+      <div className="px-[30px] pb-[40px] pt-[24px]">
         {(authLoading || state.status === "loading") && (
           <p role="status" className="text-center text-[12px] text-on-canvas-muted">
             Loading your history…
@@ -55,7 +52,7 @@ export default function History() {
 
         {state.status === "error" && (
           <div role="alert" className={`${cardClass} p-[18px] text-center text-[12px]`}>
-            <p className="font-bold text-rose-700">Couldn&apos;t load your history</p>
+            <p className="font-bold text-danger">Couldn&apos;t load your history</p>
             <p className="mt-1 text-ink-muted">{state.message}</p>
           </div>
         )}

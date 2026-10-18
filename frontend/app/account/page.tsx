@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import BackButton from "@/components/BackButton";
 import Icon from "@/components/Icon";
 import PhoneFrame from "@/components/PhoneFrame";
+import ScreenHeader from "@/components/ScreenHeader";
 import {
   btn,
   cardClass,
@@ -40,16 +40,6 @@ type Errors = Partial<Record<keyof Draft | "form", string>>;
 function formatDob(iso: string | null): string {
   if (!iso) return "—";
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
-}
-
-/** Screen header shared by the view and edit modes. */
-function Header({ title, back }: { title: string; back: React.ReactNode }) {
-  return (
-    <header className="flex h-[120px] items-start justify-between px-[30px] pt-[48px]">
-      {back}
-      <h1 className="text-[24px] font-bold tracking-[0.02em] text-on-canvas">{title}</h1>
-    </header>
-  );
 }
 
 export default function AccountSettings() {
@@ -200,10 +190,10 @@ export default function AccountSettings() {
     <PhoneFrame bg="bg-canvas">
       {mode === "view" || !draft ? (
         <>
-          <Header title="Profile" back={<BackButton href="/dashboard" label="Back to dashboard" />} />
-          <div className="flex min-h-[754px] flex-col px-[30px] pb-[24px] pt-[31px]">
+          <ScreenHeader className="px-[30px] pt-[40px]" backHref="/dashboard" backLabel="Back to dashboard" title="Profile" />
+          <div className="flex min-h-[640px] flex-col px-[30px] pb-[24px] pt-[24px]">
             {savedNote && (
-              <p role="status" className="mb-[12px] rounded-[8px] bg-brand-soft p-[10px] text-center text-[11px] font-bold text-brand-strong">
+              <p role="status" className="mb-[12px] rounded-control bg-brand-soft p-[10px] text-center text-xs font-bold text-brand-strong">
                 Your profile has been updated.
               </p>
             )}
@@ -258,21 +248,8 @@ export default function AccountSettings() {
         </>
       ) : (
         <>
-          <Header
-            title="Edit Profile"
-            back={
-              <button
-                type="button"
-                onClick={leaveEdit}
-                aria-label="Back to profile"
-                className="inline-flex h-[28px] w-[75px] items-center justify-center gap-[5px] rounded-[60px] bg-gradient-to-b from-surface to-surface-muted text-[12px] font-bold tracking-[0.04em] text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                <Icon name="arrowLeft" size={16} />
-                <span aria-hidden="true">Back</span>
-              </button>
-            }
-          />
-          <div className="px-[30px] pb-[40px] pt-[31px]">
+          <ScreenHeader className="px-[30px] pt-[40px]" onBack={leaveEdit} backLabel="Back to profile" title="Edit Profile" />
+          <div className="px-[30px] pb-[40px] pt-[24px]">
             <form noValidate onSubmit={handleSave} className={`${cardClass} space-y-[15px] p-[30px]`}>
               <TextField
                 label="Name"
@@ -334,7 +311,7 @@ export default function AccountSettings() {
                 they were made with.
               </p>
               {errors.form && (
-                <p role="alert" className="text-[11px] font-medium text-rose-700">
+                <p role="alert" className="text-xs font-medium text-danger">
                   {errors.form}
                 </p>
               )}

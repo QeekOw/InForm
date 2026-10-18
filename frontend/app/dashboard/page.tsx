@@ -109,8 +109,8 @@ export default function Dashboard() {
 
       <div className="px-[30px] pb-[24px] text-on-canvas">
         <h1 className="mt-[31px] flex flex-wrap items-baseline gap-x-[14px]">
-          <span className="text-[40px] font-bold leading-none tracking-[0.02em]">Hello!</span>
-          <span className="truncate text-[25px] font-medium">{displayName}</span>
+          <span className="text-display">Hello!</span>
+          <span className="truncate text-heading font-medium">{displayName}</span>
         </h1>
 
         <section className={`${cardClass} mt-[16px] p-[20px]`} aria-label="Your profile">
@@ -139,7 +139,7 @@ export default function Dashboard() {
 
         {state.status === "error" && (
           <div role="alert" className={`${cardClass} mt-[32px] p-[18px] text-center text-[12px]`}>
-            <p className="font-bold text-rose-700">Couldn&apos;t load your scans</p>
+            <p className="font-bold text-danger">Couldn&apos;t load your scans</p>
             <p className="mt-1 text-ink-muted">{state.message}</p>
           </div>
         )}
@@ -158,7 +158,7 @@ export default function Dashboard() {
           <>
             {/* A calm note, never a reason to hide or recompute the plan. */}
             {currentPlan.status === "ready" && currentPlan.plan.is_stale && (
-              <p className="mt-[20px] rounded-[8px] bg-amber-400/15 p-[12px] text-[11px] leading-relaxed text-amber-100">
+              <p className="mt-[20px] rounded-card bg-flag-soft p-[14px] text-xs leading-relaxed text-flag">
                 Your latest plan is {currentPlan.plan.age_days} days old. It&apos;s still an accurate
                 record of you then, but a new scan will bring it up to date.
               </p>
@@ -183,7 +183,7 @@ export default function Dashboard() {
                 that includes a value you typed in from your sheet.
               </p>
             )}
-            <Link href="/history" className="mt-[20px] block text-center text-[12px] font-bold text-brand-strong underline">
+            <Link href="/history" className="mt-[12px] flex min-h-tap items-center justify-center text-sm font-bold text-brand-strong underline underline-offset-2">
               See every scan
             </Link>
           </>
