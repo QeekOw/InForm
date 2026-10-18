@@ -281,6 +281,24 @@ export function getUnresolvedFlagged(
     .filter((f) => !correctedKeys.has(f) && !confirmedSet.has(f));
 }
 
+const LIMB_KEYS = [
+  "segmental_lean.left_arm_kg",
+  "segmental_lean.right_arm_kg",
+  "segmental_lean.left_leg_kg",
+  "segmental_lean.right_leg_kg",
+];
+
+/**
+ * What Confirm on the review screen sends as confirmed: the flagged values the
+ * person checked, plus the four limb readings, because Confirm means "these
+ * match my sheet" and the balance check needs both sides of a pair confirmed
+ * (ADR-0012). A typed value is a correction, which counts on its own.
+ */
+export function confirmationsOnSubmit(checked: string[], corrected: Iterable<string>): string[] {
+  const typed = new Set([...corrected].map(normalizeFieldKey));
+  return [...new Set([...checked.map(normalizeFieldKey), ...LIMB_KEYS])].filter((k) => !typed.has(k));
+}
+
 /**
  * Why Confirm is still disabled on the review screen, most urgent first, or
  * null when nothing blocks it. The fail-closed gate (issue #39, ADR-0008): no

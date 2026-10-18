@@ -143,6 +143,11 @@ body {
   animation: pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* A row already resolved when its section opens moves with the section, not on top of it. */
+.group-open\:animate-fade-up .animate-fade-up {
+  animation: none;
+}
+
 /* Reduced motion keeps the fades and drops movement; the scan line stays put
    because the progress bar already says the read is running. */
 @media (prefers-reduced-motion: reduce) {

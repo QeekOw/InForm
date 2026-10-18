@@ -48,16 +48,7 @@ function syncProfileFromAccount(acc: Account | null) {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [account, setAccount] = useState<Account | null>(() => {
-    if (typeof window !== "undefined") {
-      const cached = loadJSON<Account>(SESSION_KEYS.account);
-      if (cached) {
-        syncProfileFromAccount(cached);
-        return cached;
-      }
-    }
-    return null;
-  });
+  const [account, setAccount] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
 
   const updateAccount = useCallback((nextAccount: Account | null) => {
@@ -84,6 +75,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [updateAccount]);
 
   useEffect(() => {
+    // The cache is read after mount, not during render, so the first render matches the server's.
+    const cached = loadJSON<Account>(SESSION_KEYS.account);
+    if (cached) {
+      syncProfileFromAccount(cached);
+      setAccount(cached); // eslint-disable-line react-hooks/set-state-in-effect
+    }
     let active = true;
     authApi.me().then((result) => {
       if (active) {

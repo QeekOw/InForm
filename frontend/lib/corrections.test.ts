@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   confirmBlocker,
+  confirmationsOnSubmit,
   getUnresolvedFlagged,
   parseAndValidateFieldInput,
   updateFieldCorrection,
@@ -39,4 +40,12 @@ it("blocks Confirm on blank, then invalid, then unchecked flagged values", () =>
   expect(confirmBlocker([], ["Trunk", "Weight"], ["Left Arm"])).toBe("Fix: Trunk, Weight.");
   expect(confirmBlocker([], [], ["Left Arm"])).toBe("Check against your sheet: Left Arm.");
   expect(confirmBlocker([], [], [])).toBeNull();
+});
+
+it("confirms the four limb readings on Confirm, but not ones the person typed", () => {
+  const limbs = ["left_arm_kg", "right_arm_kg", "left_leg_kg", "right_leg_kg"].map((k) => `segmental_lean.${k}`);
+  expect(confirmationsOnSubmit([], []).sort()).toEqual([...limbs].sort());
+  expect(confirmationsOnSubmit(["weight_kg", "left_arm_kg"], ["right_leg_kg"]).sort()).toEqual(
+    ["weight_kg", ...limbs.filter((k) => !k.endsWith("right_leg_kg"))].sort(),
+  );
 });

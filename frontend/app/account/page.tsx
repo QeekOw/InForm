@@ -250,7 +250,7 @@ export default function AccountSettings() {
         <>
           <ScreenHeader className="px-[30px] pt-[40px]" onBack={leaveEdit} backLabel="Back to profile" title="Edit Profile" />
           <div className="px-[30px] pb-[40px] pt-[24px]">
-            <form noValidate onSubmit={handleSave} className={`${cardClass} space-y-[15px] p-[30px]`}>
+            <form noValidate onSubmit={handleSave} className={`${cardClass} space-y-[15px] p-[20px]`}>
               <TextField
                 label="Name"
                 icon="person"
@@ -282,7 +282,8 @@ export default function AccountSettings() {
               <PasswordField
                 label="New Password"
                 autoComplete="new-password"
-                placeholder="Leave blank to keep your current one"
+                placeholder="Optional"
+                hint={<p className="mt-1 text-xs text-ink-muted">Leave blank to keep your current one.</p>}
                 value={draft.newPassword}
                 error={errors.newPassword}
                 onChange={(e) => set("newPassword", e.target.value)}
@@ -291,7 +292,7 @@ export default function AccountSettings() {
                 <PasswordField
                   label="Current Password"
                   autoComplete="current-password"
-                  placeholder="Needed to change email or password"
+                  hint={<p className="mt-1 text-xs text-ink-muted">Needed to change your email or password.</p>}
                   value={draft.currentPassword}
                   error={errors.currentPassword}
                   onChange={(e) => set("currentPassword", e.target.value)}
@@ -300,7 +301,7 @@ export default function AccountSettings() {
               <RadioGroup label="Biological Sex" name="sex" value={draft.sex} onChange={(v) => set("sex", v)} options={SEX_OPTIONS} />
               <SelectField
                 label="Activity Level"
-                placeholder="Choose your activity level"
+                placeholder="Choose one"
                 value={draft.activity}
                 onChange={(v) => set("activity", v)}
                 options={ACTIVITY_OPTIONS}

@@ -12,6 +12,7 @@ import { btn, Card, Modal } from "@/components/ui";
 import { API_URL } from "@/lib/config";
 import {
   confirmBlocker,
+  confirmationsOnSubmit,
   FIELD_CONSTRAINTS,
   getFieldLabel,
   getUnresolvedFlagged,
@@ -374,7 +375,14 @@ export default function Preview() {
 
   const handleConfirm = () => {
     if (blocker) return;
-    router.push(confirmReading(draft as InBodyPayload, corrections, extraction?.data, checkedFields));
+    router.push(
+      confirmReading(
+        draft as InBodyPayload,
+        corrections,
+        extraction?.data,
+        confirmationsOnSubmit(checkedFields, correctedFields),
+      ),
+    );
   };
 
   const renderRow = (f: Field) => {
@@ -487,6 +495,10 @@ export default function Preview() {
               mixed into it.
             </p>
             <p>Your plan is only built once every marked number is fixed or checked.</p>
+            <p>
+              Confirm says the numbers match your sheet. The left and right balance advice uses
+              the arm and leg numbers, so check those closely.
+            </p>
           </InfoSheet>
         </div>
 
