@@ -71,7 +71,9 @@
         "weight_kg",
         "percent_body_fat",
         "lean_body_mass_kg",
-        "basal_metabolic_rate_kcal"
+        "basal_metabolic_rate_kcal",
+        "segmental_lean.left_arm_kg",
+        "segmental_lean.right_arm_kg"
       ],
       "error": null,
       "message": null
@@ -99,7 +101,9 @@
         "weight_kg",
         "percent_body_fat",
         "lean_body_mass_kg",
-        "basal_metabolic_rate_kcal"
+        "basal_metabolic_rate_kcal",
+        "segmental_lean.left_arm_kg",
+        "segmental_lean.right_arm_kg"
       ],
       "error": null,
       "message": null

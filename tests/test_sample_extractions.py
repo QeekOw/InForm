@@ -11,6 +11,7 @@ from inform.errors import (
     MissingRequiredFieldsError,
     NotAnInBodySheetError,
 )
+from inform.extract import _cross_check
 from inform.inbody import PartialInBody, PartialSegmentalLean
 from inform.samples import (
     ExtractionItem,
@@ -113,6 +114,19 @@ def test_committed_extractions_structure_and_coverage():
         assert ref.data is None
         assert ref.error is not None, "Refusal must specify an error code"
         assert ref.message is not None, "Refusal must provide an explanation message"
+
+
+def test_committed_flagged_lists_match_current_cross_checks():
+    """A stored flagged list must equal what the backend's cross-checks flag today.
+
+    Otherwise Preview shows fewer flags than POST /plan enforces and the sample
+    is refused with 409 after the person resolved everything shown (#59).
+    """
+    for sample_id, item in load_extractions().extractions.items():
+        if item.data is not None:
+            assert item.flagged == _cross_check(item.data), (
+                f"Sample '{sample_id}' flagged list is stale; regenerate data/samples/extractions.json"
+            )
 
 
 def test_stub_extraction_records_refusals_and_flags():
