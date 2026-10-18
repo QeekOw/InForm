@@ -74,6 +74,7 @@ Copy `.env.example` to `.env` for local development. `.env` is gitignored;
 | `GOOGLE_CLIENT_SECRET` | Optional Google OAuth Web client secret. Keep it only in the backend environment, never in the frontend or source control. |
 | `GOOGLE_REDIRECT_URI` | Exact backend callback URL registered with the Google OAuth client, ending in `/auth/google/callback`. |
 | `FRONTEND_URL` | Frontend origin to return users to after Google sign-in. Defaults to the first configured `ALLOWED_ORIGINS` entry. |
+| `INFORM_DONUT_CKPT` | Path to the Donut checkpoint (default `models/donut-270-v9`). `/capabilities` reports live reading as available whenever this path exists, even if torch/transformers aren't installed, so a backend venv without the training extra should point it at a path that doesn't exist. `.claude/launch.json` does this. |
 
 Google sign-in is disabled unless all three Google OAuth variables are set. Create
 a Google Cloud OAuth client of type **Web application**, add the frontend origin

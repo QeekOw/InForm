@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8001"],
+      "cwd": "backend",
+      "env": {
+        "SESSION_SECRET": "local-dev-only",
+        "ALLOW_INSECURE_COOKIES": "true",
+        "INFORM_DONUT_CKPT": "no-local-model"
+      },
+      "port": 8001
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "frontend",
+      "env": { "NEXT_PUBLIC_API_URL": "http://localhost:8001" },
+      "port": 3000
+    }
+  ]
+}
