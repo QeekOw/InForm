@@ -10,11 +10,11 @@
     },
     {
       "id": "real_270_clean",
-      "name": "Real InBody 270 Printout (Redacted, Clean Read)",
+      "name": "Real InBody 270 Printout (Redacted, Misread Lean Mass)",
       "provenance": "real",
       "source_device": "inbody_270",
       "image_path": "data/samples/real_270_clean.png",
-      "description": "Genuine InBody 270 printout held with subject consent; member ID and gym name are fully redacted (ADR-0011). All core and segmental values pass validation cleanly under V9."
+      "description": "Genuine InBody 270 printout held with subject consent; member ID and gym name are fully redacted (ADR-0011). The model reads Lean Body Mass as 7.0 kg, so six values are flagged and that one has to be typed in from the sheet before a plan is built."
     },
     {
       "id": "real_270_flagged",

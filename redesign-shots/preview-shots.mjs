@@ -67,10 +67,10 @@ await step("range error", async () => {
   await shot(page, "3b-preview-range-error");
 });
 
-// The "Clean Read" real printout has four flagged values. The arm-flag sample is
+// The "Misread Lean Mass" real printout has six flagged values. The arm-flag sample is
 // walked separately below: its stored read doesn't list the arms the backend flags.
 await step("flagged", async () => {
-  await pickSample(page, /clean read/i);
+  await pickSample(page, /misread lean mass/i);
   await confirmState(page);
   await shot(page, "6-preview-flagged");
 });
@@ -156,7 +156,7 @@ await step("old edit link", async () => {
 
 const narrow = await open(320);
 await step("flagged 320", async () => {
-  await pickSample(narrow, /clean read/i);
+  await pickSample(narrow, /misread lean mass/i);
   await shot(narrow, "6-preview-flagged-320");
 });
 

@@ -13,7 +13,7 @@ for (const width of [375, 320]) {
   const page = await browser.newPage({ viewport: { width, height: 812 }, deviceScaleFactor: 2 });
   await page.route("**/capabilities", (r) => r.fulfill({ json: { live_read_available: false } }));
   await page.route("**/auth/me", (r) => r.fulfill({ status: 401, json: { detail: "Not signed in" } }));
-  for (const [name, re] of [["clean", /\(clean\)/i], ["flagged", /clean read/i]]) {
+  for (const [name, re] of [["clean", /\(clean\)/i], ["flagged", /misread lean mass/i]]) {
     await page.goto(`${BASE}/upload`);
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(`${BASE}/upload`);
