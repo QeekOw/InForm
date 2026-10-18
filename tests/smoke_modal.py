@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
@@ -15,6 +16,18 @@ def check(base_url: str):
         with urlopen(req, timeout=180) as response:
             return json.load(response)
 
+    def get(path, headers=None):
+        try:
+            return urlopen(Request(base_url.rstrip("/") + path, headers=headers or {}), timeout=30)
+        except HTTPError as error:
+            return error  # 4xx responses still carry status and headers
+
+    # A 404 here means the deployed build predates accounts.
+    assert get("/auth/me").status == 401
+    origin = "https://try-inform.vercel.app"
+    headers = get("/health", {"Origin": origin}).headers
+    assert headers["Access-Control-Allow-Origin"] == origin
+    assert headers["Access-Control-Allow-Credentials"] == "true"
     assert request("/health")["status"] == "ok"
     assert request("/capabilities")["live_read_available"] is True
     image = Path(__file__).resolve().parents[1] / "data/samples/synthetic_270_clean.png"
@@ -28,7 +41,7 @@ def check(base_url: str):
     assert data["source_device"] == "inbody_270"
     assert data["weight_kg"] > 0
     assert data["skeletal_muscle_mass_kg"] > 0
-    print("Health and live Donut upload passed.")
+    print("Auth, CORS, health and live Donut upload passed.")
 
 
 if __name__ == "__main__":

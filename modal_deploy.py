@@ -55,6 +55,7 @@ app = modal.App("inform", image=image)
     max_containers=1,
     scaledown_window=300,
     timeout=600,
+    secrets=[modal.Secret.from_name("inform-backend")],
 )
 @modal.concurrent(max_inputs=20)
 @modal.asgi_app()
