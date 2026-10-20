@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import ExerciseLoop from "@/components/ExerciseLoop";
 import Icon from "@/components/Icon";
 import InfoSheet from "@/components/InfoSheet";
 import { Narrative } from "@/components/Narrative";
@@ -513,15 +514,18 @@ function ResultContent() {
             <Card className="mt-3">
               <ul className="divide-y divide-line">
                 {exercisePlan.exercises.map((ex) => (
-                  <li key={ex.name} className="px-5 py-4">
-                    <p className="flex items-start justify-between gap-3 text-subheading">
-                      {ex.name}
-                      <Tag className="mt-0.5 shrink-0">{MOVEMENT_TYPES[ex.movement_type]}</Tag>
-                    </p>
-                    <p className="mt-1 text-xs text-ink-muted">
-                      Target: {ex.target}
-                      {ex.equipment ? ` (${ex.equipment})` : ""}
-                    </p>
+                  <li key={ex.name} className="flex gap-3 px-5 py-4">
+                    <ExerciseLoop name={ex.name} />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-start justify-between gap-3 text-subheading">
+                        {ex.name}
+                        <Tag className="mt-0.5 shrink-0">{MOVEMENT_TYPES[ex.movement_type]}</Tag>
+                      </p>
+                      <p className="mt-1 text-xs text-ink-muted">
+                        Target: {ex.target}
+                        {ex.equipment ? ` (${ex.equipment})` : ""}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ul>

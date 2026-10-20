@@ -131,6 +131,23 @@ body {
   animation: scan 2s ease-in-out infinite;
 }
 
+/* An exercise's end-position photo fading over its start position, on a loop. */
+@keyframes frame-swap {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  90% {
+    opacity: 1;
+  }
+}
+
+.animate-frame-swap {
+  animation: frame-swap 2.4s ease-in-out infinite;
+}
+
 @utility animate-fade-in {
   animation: fade-in 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -161,7 +178,8 @@ body {
       opacity: 0;
     }
   }
-  .animate-scan {
+  .animate-scan,
+  .animate-frame-swap {
     animation: none;
   }
 }
