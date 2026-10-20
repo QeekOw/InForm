@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import InfoSheet from "@/components/InfoSheet";
 import PhoneFrame from "@/components/PhoneFrame";
 import Source from "@/components/Source";
-import { btn, Card, Tag, Wordmark } from "@/components/ui";
+import { btn, Card, cardClass, Tag, Wordmark } from "@/components/ui";
 import { useAuth } from "@/lib/AuthProvider";
 
 // No stored run holds a calorie target: data/samples/extractions.json has sheet
@@ -23,6 +23,18 @@ const SAMPLE_PLAN = {
     { label: "Fiber", grams: 22 },
   ],
 };
+
+// The profile behind SAMPLE_PLAN, so the sample numbers say whose they are.
+const SAMPLE_PROFILE = "39.0 kg lean mass, fat loss, very active";
+
+// "Not stored" is ADR-0011: no sheet image is ever persisted.
+const TRUST = ["No account needed", "Your photo isn't stored"];
+
+const STEPS = [
+  { verb: "Photograph", rest: "your sheet" },
+  { verb: "Check", rest: "what we read" },
+  { verb: "Get", rest: "your plan" },
+];
 
 const KEY_READINGS = [
   {
@@ -57,30 +69,42 @@ export default function Home() {
           from it.
         </p>
 
-        <Card as="section" className="mt-6 p-5">
-          <h2 className="sr-only">A sample plan</h2>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="relative mt-6">
+          <h2 className="sr-only">A sample sheet and the plan computed from it</h2>
+          <figure className="absolute top-0 left-0 z-10 w-[132px] -rotate-3 rounded-card bg-surface p-2 shadow-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/samples/synthetic_270_clean.jpg"
+              alt="The sample InBody 270 sheet"
+              className="h-[150px] w-full rounded-control object-cover object-top"
+            />
+            <figcaption className="mt-1.5 font-mono text-2xs text-ink-muted">
+              sample sheet
+            </figcaption>
+          </figure>
+          <Card className="ml-[72px] min-h-[196px] py-4 pr-4 pl-[92px]">
             <Tag>Sample</Tag>
-            <Source kind="sample" />
-          </div>
-          <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-hero tabular-nums text-ink">
+            <p className="mt-2.5 text-display tabular-nums text-ink">
               {SAMPLE_PLAN.calories.toLocaleString("en-US")}
-            </span>
-            <span className="text-sm text-ink-muted">kcal a day</span>
-          </p>
-          <dl className="mt-4 grid grid-cols-4 gap-2">
-            {SAMPLE_PLAN.macros.map((m) => (
-              <div key={m.label}>
-                <dt className="text-xs text-ink-muted">{m.label}</dt>
-                <dd className="text-heading tabular-nums text-ink">
-                  {m.grams}
-                  <span className="text-xs font-normal text-ink-muted">g</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+            </p>
+            <p className="text-xs text-ink-muted">kcal a day</p>
+            <dl className="mt-3 grid grid-cols-2 gap-x-2 gap-y-2">
+              {SAMPLE_PLAN.macros.map((m) => (
+                <div key={m.label}>
+                  <dt className="text-xs text-ink-muted">{m.label}</dt>
+                  <dd className="text-subheading tabular-nums text-ink">
+                    {m.grams}
+                    <span className="text-xs font-normal text-ink-muted">g</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </section>
+        <p className="mt-3 text-xs text-on-canvas-muted">
+          For this sheet: {SAMPLE_PROFILE}.
+        </p>
+        <Source kind="sample" className="mt-0.5" />
 
         <div className="mt-6 space-y-3">
           {loading ? (
@@ -102,9 +126,29 @@ export default function Home() {
               <Link href="/sign-in" className={btn.secondary}>
                 Sign in
               </Link>
+              <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-on-canvas-muted">
+                {TRUST.map((t) => (
+                  <span key={t} className="inline-flex items-center gap-1">
+                    <Icon name="check" size={14} className="text-brand-strong" />
+                    {t}
+                  </span>
+                ))}
+              </p>
             </>
           )}
         </div>
+
+        <ol className={`${cardClass} mt-6 grid grid-cols-3 gap-2 p-4 text-center`}>
+          {STEPS.map((s, i) => (
+            <li key={s.verb} className="text-xs text-ink-muted">
+              <span className="mx-auto mb-1.5 grid size-7 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-strong">
+                {i + 1}
+              </span>
+              <span className="block text-sm font-semibold text-ink">{s.verb}</span>
+              {s.rest}
+            </li>
+          ))}
+        </ol>
 
         <div className="mt-2 flex justify-center text-brand-strong">
           <InfoSheet
@@ -140,7 +184,7 @@ export default function Home() {
           </InfoSheet>
         </div>
 
-        <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pt-10 text-xs text-on-canvas-muted">
+        <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pt-6 text-xs text-on-canvas-muted">
           <span>For educational use only.</span>
           <InfoSheet
             title="Privacy and disclaimer"

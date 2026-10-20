@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home variants</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Page chrome, not part of either variant */
+  body { margin: 0; background: #dde2e0; font: 14px/1.5 system-ui, sans-serif; color: #0f1a17; }
+  .page { padding: 32px 24px 64px; }
+  .page > h1 { font-size: 20px; margin: 0 0 4px; }
+  .page > p { margin: 0 0 24px; color: #545e5b; max-width: 75ch; }
+  .phones { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .variant > h2 { font-size: 16px; margin: 0 0 2px; }
+  .variant > p { margin: 0 0 12px; color: #545e5b; max-width: 375px; font-size: 13px; }
+  .phone { position: relative; width: 375px; min-height: 812px; overflow: hidden; border-radius: 28px; box-shadow: 0 12px 40px rgb(0 0 0 / .12); }
+  .phone::after { content: "812px fold"; position: absolute; left: 0; right: 0; top: 812px; border-top: 1px dashed rgb(220 30 60 / .6); font: 10px/1 monospace; color: rgb(220 30 60 / .8); text-align: right; padding: 2px 8px; pointer-events: none; }
+
+  /* Direction D tokens (docs/visual-redesign.md) */
+  .screen {
+    --brand: #117d69; --brand-strong: #0b6a59; --brand-soft: #e3f2ee; --on-brand: #fff;
+    --canvas: #f1f4f3; --surface: #fff; --surface-muted: #f6f8f7; --line: #e4e9e7; --line-strong: #7d8884;
+    --ink: #0f1a17; --ink-muted: #545e5b; --flag: #8f4a00; --flag-soft: #fff3df;
+    --r-card: 20px; --r-control: 12px;
+    --shadow: 0 1px 2px rgb(15 26 23 / .04), 0 8px 24px rgb(15 26 23 / .06);
+    background: var(--canvas); color: var(--ink); font-family: "Geist", sans-serif; font-size: 14px; line-height: 1.45;
+    min-height: 812px; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-muted); }
+  .wordmark { font-weight: 600; font-size: 20px; letter-spacing: -0.02em; height: 44px; display: flex; align-items: center; }
+  .wordmark b { color: var(--brand-strong); font-weight: 600; }
+  .display { font-size: 32px; font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; margin: 20px 0 8px; }
+  .lede { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 34ch; }
+  .card { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .src { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 5px; }
+  .src.computed { color: var(--brand-strong); }
+  .src.computed::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-strong); white-space: nowrap; }
+  .tag.flag { background: var(--flag-soft); color: var(--flag); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px; font: 600 15px/1 "Geist", sans-serif; text-decoration: none; border: 1px solid transparent; }
+  .btn.primary { background: var(--brand); color: var(--on-brand); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .link { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--brand-strong); font-weight: 500; }
+  .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-muted); margin-top: 12px; }
+  .trust span::before { content: "✓"; color: var(--brand-strong); margin-right: 4px; font-weight: 600; }
+  footer { margin-top: auto; padding-top: 24px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+  footer a { color: inherit; }
+  .kcal { display: flex; align-items: baseline; gap: 6px; }
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 0; }
+  .macros dt { font-size: 12px; color: var(--ink-muted); }
+  .macros dd { margin: 0; font-size: 17px; font-weight: 600; }
+  .macros dd small { font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+
+  /* Variant A: sheet in, plan out */
+  .a .pair { margin-top: 24px; position: relative; }
+  .a .sheet { width: 132px; padding: 8px 8px 10px; transform: rotate(-3deg); position: absolute; left: 0; top: 0; z-index: 1; }
+  .a .sheet img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: top; border-radius: 10px; background: var(--surface-muted); }
+  .a .sheet .src { margin-top: 6px; }
+  .a .plan { margin-left: 72px; padding: 16px 16px 14px 92px; min-height: 196px; box-sizing: border-box; }
+  .a .plan .kcal .big { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .a .plan .macros { grid-template-columns: repeat(2, 1fr); row-gap: 8px; }
+  .a .context { font-size: 12px; color: var(--ink-muted); margin: 10px 0 0; }
+  .a .actions { display: grid; gap: 10px; margin-top: 24px; }
+  .a .steps { margin: 28px 0 0; padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .a .steps li { list-style: none; font-size: 12px; color: var(--ink-muted); }
+  .a .steps b { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 6px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); font-size: 13px; }
+  .a .steps strong { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+
+  /* Variant B: the three steps are the page */
+  .b .steps { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .b .step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 16px; }
+  .b .n { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+  .b .step h3 { margin: 3px 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .b .step p { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); }
+  .b .thumb { display: flex; gap: 10px; align-items: center; }
+  .b .thumb img { width: 44px; height: 56px; object-fit: cover; object-position: top; border-radius: 8px; background: var(--surface-muted); }
+  .b .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: var(--r-control); background: var(--surface-muted); }
+  .b .row + .row { margin-top: 6px; }
+  .b .row.flagged { background: var(--flag-soft); }
+  .b .row .v { font-weight: 600; }
+  .b .row .v small { font-weight: 400; color: var(--ink-muted); }
+  .b .mini { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .b .mini .big { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .b .cta { position: sticky; bottom: 0; margin: auto -20px 0; padding: 14px 20px 4px; background: linear-gradient(to bottom, rgb(241 244 243 / 0), var(--canvas) 22%); display: grid; gap: 10px; }
+  .b .cta .trust { margin-top: 0; }
+  .b footer { padding-top: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Home: two variants</h1>
+  <p>Both use direction D's tokens, the real sample numbers from Home (compute_targets on synthetic_270_clean) and the real sample sheet. Each answers what InForm does, whether it is real and what to tap, inside the first screen, and fills the empty lower half of today's Home.</p>
+  <div class="phones">
+
+    <section class="variant">
+      <h2>A. Sheet in, plan out</h2>
+      <p>The visual is the transformation: the sample sheet beside the plan computed from it. A compact three-step strip and a trust line fill the lower half.</p>
+      <div class="phone"><div class="screen a">
+        <div class="wordmark"><b>In</b>Form</div>
+        <h1 class="display">Your InBody sheet, turned into a plan.</h1>
+        <p class="lede">Photograph the printout and check what we read. The plan is computed from it.</p>
+
+        <div class="pair">
+          <div class="card sheet">
+            <img src="../../data/samples/synthetic_270_clean.png" alt="Sample InBody 270 sheet">
+            <span class="src">sample sheet</span>
+          </div>
+          <div class="card plan">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">Sample</span></div>
+            <div class="kcal" style="margin-top:10px"><span class="big num">1,591</span></div>
+            <div class="muted" style="font-size:12px">kcal a day</div>
+            <dl class="macros num">
+              <div><dt>Protein</dt><dd>94<small>g</small></dd></div>
+              <div><dt>Carbs</dt><dd>205<small>g</small></dd></div>
+              <div><dt>Fats</dt><dd>44<small>g</small></dd></div>
+              <div><dt>Fiber</dt><dd>22<small>g</small></dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="context">For this sheet: 39.0 kg lean mass, fat loss, very active. <span class="src computed">computed</span></p>
+
+        <div class="actions">
+          <a class="btn primary">Scan a sheet →</a>
+          <a class="btn secondary">Sign in</a>
+        </div>
+        <div class="trust"><span>No account needed</span><span>Your photo isn't stored</span></div>
+
+        <ol class="card steps">
+          <li><b>1</b><strong>Photograph</strong>your sheet</li>
+          <li><b>2</b><strong>Check</strong>what we read</li>
+          <li><b>3</b><strong>Get</strong>your plan</li>
+        </ol>
+        <div style="display:flex;justify-content:center"><span class="link">ⓘ What's an InBody sheet?</span></div>
+
+        <footer>For educational use only. <a>Privacy and disclaimer</a></footer>
+      </div></div>
+    </section>
+
+    <section class="variant">
+      <h2>B. Three steps, shown not told</h2>
+      <p>The page is the flow: each step shows a small real piece of the screen it leads to, including a flagged value, so the honesty check is visible before anyone scans. The buttons stay pinned at the bottom, in thumb reach.</p>
+      <div class="phone"><div class="screen b">
+        <div class="wordmark"><b>In</b>Form</div>
+        <h1 class="display">Your InBody sheet, turned into a plan.</h1>
+        <p class="lede">Three steps, about a minute.</p>
+
+        <ol class="steps">
+          <li class="card step">
+            <span class="n">1</span>
+            <div>
+              <h3>Photograph your sheet</h3>
+              <div class="thumb">
+                <img src="../../data/samples/synthetic_270_clean.png" alt="">
+                <span class="muted" style="font-size:13px">Or try a sample sheet if you don't have one.</span>
+              </div>
+            </div>
+          </li>
+          <li class="card step">
+            <span class="n">2</span>
+            <div>
+              <h3>Check what we read</h3>
+              <p>Anything unsure is flagged for you to confirm, like this.</p>
+              <div class="row"><span>Body fat</span><span class="v num">31.2<small> %</small></span></div>
+              <div class="row flagged"><span>Lean body mass <span class="tag flag">Check</span></span><span class="v num">39.0<small> kg</small></span></div>
+            </div>
+          </li>
+          <li class="card step">
+            <span class="n">3</span>
+            <div>
+              <h3>Get your plan</h3>
+              <div class="mini"><span><span class="big num">1,591</span> <span class="muted" style="font-size:12px">kcal a day</span></span><span class="tag">Sample</span></div>
+              <span class="src computed" style="margin-top:6px">computed, not guessed</span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="cta">
+          <a class="btn primary">Scan a sheet →</a>
+          <a class="btn secondary">Sign in</a>
+          <div class="trust"><span>No account needed</span><span>Your photo isn't stored</span></div>
+        </div>
+        <footer>For educational use only. <a>Privacy and disclaimer</a></footer>
+      </div></div>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>
